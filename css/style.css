@@ -51,7 +51,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 .logo{font-size:64px;margin:0;letter-spacing:.18em;font-weight:400;color:#e8e2d4;text-shadow:0 0 30px rgba(200,200,220,.35);position:relative}
 .tag{margin:0 0 18px;color:var(--ink2);letter-spacing:.2em;text-transform:uppercase;font-size:13px;position:relative}
 .tbtns{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(320px,90%);position:relative}
-.ver{position:absolute;bottom:10px;font-size:11px;color:#666;margin:0}
+.ver{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px;color:#9a9aa6;margin:0}
 .btn{background:var(--card2);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 18px;font-size:calc(17px*var(--fs));text-align:center}
 .btn.primary{background:linear-gradient(180deg,#d4b45a,#a8862c);color:#17171c;border-color:#5e4a14;font-weight:700}
 .btn.danger{background:#5a2a26;border-color:#8a3a30}
