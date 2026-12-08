@@ -25,17 +25,17 @@ function monByUid(uid) { return B.sides[0].team.concat(B.sides[1].team).find(m =
 function snapAll() {
   pre = new Map();
   for (const side of B.sides) for (const m of side.team) pre.set(m.uid, { hp: m.hp, status: m.status ? { ...m.status } : null });
-  for (const s of [MOI, ADV]) { const m = active(B, s); view[s] = { uid: m.uid, hp: m.hp, status: m.status ? { ...m.status } : null, stages: { ...B.sides[s].v.stages }, conf: B.sides[s].v.conf }; }
+  for (const s of [MOI, ADV]) { const m = active(B, s); view[s] = { uid: m.uid, hp: m.hp, lvl: m.lvl, xp: m.xp, status: m.status ? { ...m.status } : null, stages: { ...B.sides[s].v.stages }, conf: B.sides[s].v.conf }; }
 }
 function viewFor(s, uid) { return view[s] && (uid == null || view[s].uid === uid) ? view[s] : null; }
 function hpCard(s) {
-  const v = view[s], m = monByUid(v.uid), D = C.D, mx = maxHp(D, m), f = Math.max(0, v.hp) / mx;
+  const v = view[s], m = monByUid(v.uid), D = C.D, lvl = v.lvl ?? m.lvl, xp = v.xp ?? m.xp, mx = maxHp(D, { ...m, lvl }), f = Math.min(1, Math.max(0, v.hp) / mx);
   const st = v.status ? `<span class="st" style="background:${STATUT[v.status.k][1]}">${STATUT[v.status.k][0]}</span>` : '';
   const stages = Object.entries(v.stages).filter(([, n]) => n).map(([k, n]) => `${STG[k]} ${n > 0 ? '+' : ''}${n}`).join(' · ');
   const conf = v.conf ? (stages ? ' · ' : '') + 'confus' : '';
-  return `<div class="nm"><b>${D.echos[m.sp].nom}${m.irise ? ' ✦' : ''}</b>${D.echos[m.sp].types.map(t => typeIcon(D, t, 16)).join('')}${st}<span class="lv">N. ${m.lvl}</span></div>`
+  return `<div class="nm"><b>${D.echos[m.sp].nom}${m.irise ? ' ✦' : ''}</b>${D.echos[m.sp].types.map(t => typeIcon(D, t, 16)).join('')}${st}<span class="lv">N. ${lvl}</span></div>`
     + `<div class="hpbar"><div class="bar"><div style="width:${f * 100}%;background:${hpColor(f)}"></div></div></div>`
-    + (s === MOI ? `<div class="num">${Math.max(0, v.hp)} / ${mx}</div><div class="bar xpbar"><div style="width:${Math.min(100, m.xp / xpNeed(m.lvl) * 100)}%"></div></div>` : '')
+    + (s === MOI ? `<div class="num">${Math.max(0, v.hp)} / ${mx}</div><div class="bar xpbar"><div style="width:${Math.min(100, xp / xpNeed(lvl) * 100)}%"></div></div>` : '')
     + (stages || conf ? `<div class="stg">${stages}${conf}</div>` : '');
 }
 function draw() {
@@ -121,8 +121,8 @@ async function play(events) {
       }
       case 'rappel': $(s === MOI ? 'sprM' : 'sprE').classList.add('recall'); await bsay(e.txt, 700); break;
       case 'meteo': draw(); await bsay(e.txt, 1100); break;
-      case 'xp': draw(); await bsay(e.txt, 900); break;
-      case 'niveau': { const v = viewFor(MOI, e.uid); if (v) v.hp = monByUid(e.uid).hp; } sfx.levelUp(); draw(); if (active(B, MOI)?.uid === e.uid) popup(MOI, 'Niveau ' + e.lvl, 'stat'); await bsay(e.txt, 1200); break;
+      case 'xp': { const v = viewFor(MOI, e.uid); if (v) v.xp = (v.xp || 0) + e.n; } draw(); await bsay(e.txt, 900); break;
+      case 'niveau': { const v = viewFor(MOI, e.uid), m = monByUid(e.uid); if (v) { v.lvl = e.lvl; v.xp = e.lvl >= m.lvl ? m.xp : 0; v.hp = m.hp; } } sfx.levelUp(); draw(); if (active(B, MOI)?.uid === e.uid) popup(MOI, 'Niveau ' + e.lvl, 'stat'); await bsay(e.txt, 1200); break;
       case 'lanterne': await throwLantern(e); break;
       case 'capture': await captureAnim(e); break;
       case 'fin': case 'remplacer': break;

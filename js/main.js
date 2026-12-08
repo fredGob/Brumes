@@ -10,7 +10,7 @@ import * as M from './ui/menus.js';
 import { hooks as scriptHooks, runNamed } from './ui/script.js';
 import { startBattle, trainerBattle } from './ui/battle-ui.js';
 
-export const VERSION = '0.1.4';
+export const VERSION = '0.1.5';
 
 // branchements entre modules
 Object.assign(scriptHooks, { trainerBattle, chooseStarter: M.chooseStarter, shop: M.shop, choice: M.choice, endMilestone: M.endMilestone });
