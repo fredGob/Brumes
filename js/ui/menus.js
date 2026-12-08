@@ -8,10 +8,10 @@ import { persist, updateHud, addItem, useItem, itemCount, priceOf, healAll, hpCo
 import { exportCode, importCode, storeSettings, saveSlot } from '../save.js';
 
 // ------------------------------------------------------------------ panneaux
-export function openPanel(html, { top = false, close = true } = {}) {
-  const ov = $(top ? 'ov2' : 'ov'), p = $(top ? 'panel2' : 'panel');
+export function openPanel(html, { top = false, close = true, keep = false } = {}) {
+  const ov = $(top ? 'ov2' : 'ov'), p = $(top ? 'panel2' : 'panel'), y = p.scrollTop, was = ov.classList.contains('on');
   p.innerHTML = (close ? '<button class="xbtn" data-x aria-label="Fermer">✕</button>' : '') + html;
-  ov.classList.add('on'); p.scrollTop = 0;
+  ov.classList.add('on'); p.scrollTop = keep && was ? y : 0;
   const x = p.querySelector('[data-x]'); if (x) tap(x, () => { sfx.menu(); closePanel(top); });
   return p;
 }
@@ -47,15 +47,14 @@ export function echoSheet(m, { battle = null, side = 0, top = false, actions = n
   const T = D.talents[m.talent];
   const moves = mine ? `<div class="mvl">${m.moves.map(sl => { const M = D.attaques[sl.id]; return `<div class="mv">${typeIcon(D, M.type, 16)} ${M.nom}<small>${D.types[M.type].nom} · ${M.cat === 'phys' ? 'Physique' : M.cat === 'spec' ? 'Spéciale' : 'Statut'}${M.p ? ' · ' + M.p : ''} · ${sl.pp}/${M.pp}</small><small>${M.desc}</small></div>`; }).join('')}</div>` : '';
   const item = m.item ? D.objets[m.item].nom : 'aucun';
-  const html = `<h3>${S.nom}${m.irise ? ' ✦ irisé' : ''} <span class="muted" style="font-size:15px">N. ${m.lvl}</span></h3>
+  const html = (actions ? '<div class="actbar"><div class="actbtns" id="shAct"></div></div>' : '') + `<h3>${S.nom}${m.irise ? ' ✦ irisé' : ''} <span class="muted" style="font-size:15px">N. ${m.lvl}</span></h3>
     <div style="display:flex;gap:10px;align-items:center"><div style="width:120px;height:120px;flex:none">${echoImg(D, m.sp, m.hp <= 0 ? 'ko' : '', m.irise)}</div>
     <div style="flex:1;text-align:left;font-size:14px">${S.types.map(t => typeChip(D, t)).join('')}<div class="muted" style="margin-top:4px">${S.role}</div>
     ${mine ? `<div>PV ${Math.max(0, m.hp)} / ${mx}</div><div class="bar"><div style="width:${f * 100}%;background:${hpColor(f)}"></div></div><div class="muted" style="margin-top:4px">XP ${m.xp} / ${xpNeed(m.lvl)}</div>` : ''}
     ${m.status ? `<div>Statut : ${{ brn: 'brûlé', psn: 'empoisonné', tox: 'gravement empoisonné', par: 'paralysé', frz: 'gelé', slp: 'endormi' }[m.status.k]}</div>` : ''}</div></div>
     ${full ? `<p style="text-align:left;margin:8px 0 0"><b>${T.nom}</b> : ${T.desc}</p>` : '<p class="muted">Talent inconnu : capture cette espèce pour en savoir plus.</p>'}
     ${mine ? `<p style="text-align:left;margin:4px 0" class="muted">Tempérament ${N.nom} (+10 % ${STAT_NOM[N.plus]}, −10 % ${STAT_NOM[N.moins]}) · Objet tenu : ${item}</p>` : ''}
-    <table class="stbl">${rows}</table>${moves}
-    <div class="row" id="shAct"></div>`;
+    <table class="stbl">${rows}</table>${moves}`;
   const p = openPanel(html, { top });
   if (actions) { const box = p.querySelector('#shAct'); for (const [lab, fn, cls] of actions) { const b = document.createElement('button'); b.className = 'btn small ' + (cls || ''); b.textContent = lab; tap(b, fn); box.appendChild(b); } }
   return p;
@@ -91,10 +90,13 @@ export async function reserveScreen() {
   let sel = null; // {from:'e'|'r', i}
   const draw = () => {
     const card = (m, i, k) => `<button class="card ${sel && sel.from === k && sel.i === i ? 'sel' : ''}" data-k="${k}" data-i="${i}"><div class="sp">${echoImg(D, m.sp, '', m.irise)}</div><div class="inf"><b>${D.echos[m.sp].nom}</b> ${typesHtml(m.sp, 14)} <small>N. ${m.lvl} · ${'★'.repeat(m.pot.reduce((a, b) => a + b, 0) > 9 ? 3 : m.pot.reduce((a, b) => a + b, 0) > 5 ? 2 : 1)}</small></div></button>`;
-    const p = openPanel(`<h3>Réserve</h3><p class="muted" style="font-size:14px;margin:0">Touche deux Échos pour les échanger. Touche un Écho de la réserve puis « Ajouter » pour le prendre dans l'équipe.</p>
+    const cur = sel ? (sel.from === 'e' ? C.G.equipe : C.G.reserve)[sel.i] : null;
+    const p = openPanel(`<h3>Réserve</h3>
+      <div class="actbar"><div class="actsel">${cur ? `Sélection : <b>${D.echos[cur.sp].nom}</b>` : 'Touche un Écho pour le sélectionner.'}</div><div class="actbtns"><button class="btn small" id="rAdd" ${sel && sel.from === 'r' && C.G.equipe.length < 6 ? '' : 'disabled'}>Ajouter</button><button class="btn small" id="rDep" ${sel && sel.from === 'e' && C.G.equipe.length > 1 ? '' : 'disabled'}>Déposer</button><button class="btn small" id="rFiche" ${sel ? '' : 'disabled'}>Fiche</button></div></div>
+      <p class="muted" style="font-size:14px;margin:0">Touche un Écho de l'équipe puis un de la réserve pour les échanger.</p>
       <div class="sect">Équipe (${C.G.equipe.length}/6)</div>${C.G.equipe.map((m, i) => card(m, i, 'e')).join('')}
       <div class="sect">Réserve (${C.G.reserve.length})</div>${C.G.reserve.map((m, i) => card(m, i, 'r')).join('') || '<p class="muted">Vide.</p>'}
-      <div class="row"><button class="btn small" id="rAdd" ${sel && sel.from === 'r' && C.G.equipe.length < 6 ? '' : 'disabled'}>Ajouter à l'équipe</button><button class="btn small" id="rDep" ${sel && sel.from === 'e' && C.G.equipe.length > 1 ? '' : 'disabled'}>Déposer</button><button class="btn small" id="rFiche" ${sel ? '' : 'disabled'}>Fiche</button></div>`);
+`, { keep: true });
     bind(p, '.card', el => {
       const k = el.dataset.k, i = +el.dataset.i;
       if (sel && sel.from !== k) {
