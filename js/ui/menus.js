@@ -45,7 +45,7 @@ export function echoSheet(m, { battle = null, side = 0, top = false, actions = n
     return `<tr><td>${STAT_NOM[k]}${nat || ''}${stg}</td><td>${mine ? `<span class="stars">${stars(m.pot[i])}</span>` : ''}</td><td>${mine ? st[k] : '?'}</td></tr>`;
   }).join('');
   const T = D.talents[m.talent];
-  const moves = mine ? `<div class="mvl">${m.moves.map(sl => { const M = D.attaques[sl.id]; return `<div class="mv" style="--c:${D.types[M.type].couleur}">${M.nom}<small>${D.types[M.type].nom} · ${M.cat === 'phys' ? 'Physique' : M.cat === 'spec' ? 'Spéciale' : 'Statut'}${M.p ? ' · ' + M.p : ''} · ${sl.pp}/${M.pp}</small><small>${M.desc}</small></div>`; }).join('')}</div>` : '';
+  const moves = mine ? `<div class="mvl">${m.moves.map(sl => { const M = D.attaques[sl.id]; return `<div class="mv">${typeIcon(D, M.type, 16)} ${M.nom}<small>${D.types[M.type].nom} · ${M.cat === 'phys' ? 'Physique' : M.cat === 'spec' ? 'Spéciale' : 'Statut'}${M.p ? ' · ' + M.p : ''} · ${sl.pp}/${M.pp}</small><small>${M.desc}</small></div>`; }).join('')}</div>` : '';
   const item = m.item ? D.objets[m.item].nom : 'aucun';
   const html = `<h3>${S.nom}${m.irise ? ' ✦ irisé' : ''} <span class="muted" style="font-size:15px">N. ${m.lvl}</span></h3>
     <div style="display:flex;gap:10px;align-items:center"><div style="width:120px;height:120px;flex:none">${echoImg(D, m.sp, m.hp <= 0 ? 'ko' : '', m.irise)}</div>
@@ -293,7 +293,7 @@ export async function learnPrompt(m, move) {
     const p = openPanel(`<h3>${D.echos[m.sp].nom} veut apprendre ${M.nom}</h3>
       <p style="text-align:left">${typeChip(D, M.type)} ${M.cat === 'statut' ? 'Statut' : (M.cat === 'phys' ? 'Physique' : 'Spéciale') + ' · puissance ' + M.p} · ${M.pp} charges<br><span class="muted">${M.desc}</span></p>
       <p>Il connaît déjà 4 attaques. Laquelle oublier ?</p>
-      ${m.moves.map((sl, i) => { const A = D.attaques[sl.id]; return `<button class="item" data-i="${i}" style="border-left:5px solid ${D.types[A.type].couleur}"><div class="inf">${A.nom}<small>${D.types[A.type].nom} · ${A.p || 'statut'} · ${A.pp} charges</small></div></button>`; }).join('')}
+      ${m.moves.map((sl, i) => { const A = D.attaques[sl.id]; return `<button class="item" data-i="${i}"><div class="inf">${typeIcon(D, A.type, 16)} ${A.nom}<small>${D.types[A.type].nom} · ${A.p || 'statut'} · ${A.pp} charges</small></div></button>`; }).join('')}
       <div class="row"><button class="btn" id="lNo">Ne pas apprendre ${M.nom}</button></div>`, { close: false });
     bind(p, '[data-i]', el => { const old = D.attaques[m.moves[+el.dataset.i].id].nom; m.moves[+el.dataset.i] = moveSlot(D, move); closePanel(); toast(`${D.echos[m.sp].nom} oublie ${old} et apprend ${M.nom}.`); res(true); });
     tap(p.querySelector('#lNo'), () => { closePanel(); res(false); });

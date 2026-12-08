@@ -18,19 +18,29 @@ const STG = { atk: 'Atq', def: 'Déf', spa: 'Pui', res: 'Rés', spe: 'Vit' };
 let B = null, known = null, log = [];
 
 // ------------------------------------------------------------------ affichage
+// Vue affichée : le moteur résout tout le tour d'un coup, l'écran rejoue les changements
+// événement par événement (les PV baissent au moment du coup, pas au début du tour).
+let view = [null, null], pre = new Map();
+function monByUid(uid) { return B.sides[0].team.concat(B.sides[1].team).find(m => m.uid === uid); }
+function snapAll() {
+  pre = new Map();
+  for (const side of B.sides) for (const m of side.team) pre.set(m.uid, { hp: m.hp, status: m.status ? { ...m.status } : null });
+  for (const s of [MOI, ADV]) { const m = active(B, s); view[s] = { uid: m.uid, hp: m.hp, status: m.status ? { ...m.status } : null, stages: { ...B.sides[s].v.stages }, conf: B.sides[s].v.conf }; }
+}
+function viewFor(s, uid) { return view[s] && (uid == null || view[s].uid === uid) ? view[s] : null; }
 function hpCard(s) {
-  const m = active(B, s), D = C.D, mx = maxHp(D, m), f = Math.max(0, m.hp) / mx;
-  const st = m.status ? `<span class="st" style="background:${STATUT[m.status.k][1]}">${STATUT[m.status.k][0]}</span>` : '';
-  const stages = Object.entries(B.sides[s].v.stages).filter(([, n]) => n).map(([k, n]) => `${STG[k]} ${n > 0 ? '+' : ''}${n}`).join(' · ');
-  const conf = B.sides[s].v.conf ? (stages ? ' · ' : '') + 'confus' : '';
+  const v = view[s], m = monByUid(v.uid), D = C.D, mx = maxHp(D, m), f = Math.max(0, v.hp) / mx;
+  const st = v.status ? `<span class="st" style="background:${STATUT[v.status.k][1]}">${STATUT[v.status.k][0]}</span>` : '';
+  const stages = Object.entries(v.stages).filter(([, n]) => n).map(([k, n]) => `${STG[k]} ${n > 0 ? '+' : ''}${n}`).join(' · ');
+  const conf = v.conf ? (stages ? ' · ' : '') + 'confus' : '';
   return `<div class="nm"><b>${D.echos[m.sp].nom}${m.irise ? ' ✦' : ''}</b>${D.echos[m.sp].types.map(t => typeIcon(D, t, 16)).join('')}${st}<span class="lv">N. ${m.lvl}</span></div>`
     + `<div class="hpbar"><div class="bar"><div style="width:${f * 100}%;background:${hpColor(f)}"></div></div></div>`
-    + (s === MOI ? `<div class="num">${Math.max(0, m.hp)} / ${mx}</div><div class="bar xpbar"><div style="width:${Math.min(100, m.xp / xpNeed(m.lvl) * 100)}%"></div></div>` : '')
+    + (s === MOI ? `<div class="num">${Math.max(0, v.hp)} / ${mx}</div><div class="bar xpbar"><div style="width:${Math.min(100, m.xp / xpNeed(m.lvl) * 100)}%"></div></div>` : '')
     + (stages || conf ? `<div class="stg">${stages}${conf}</div>` : '');
 }
 function draw() {
   $('hpE').innerHTML = hpCard(ADV);
-  $('hpM').innerHTML = active(B, MOI) ? hpCard(MOI) : '';
+  $('hpM').innerHTML = view[MOI] ? hpCard(MOI) : '';
   const parts = [];
   if (B.meteo) parts.push(METEO[B.meteo.k] + (B.meteo.perm ? '' : ` (${B.meteo.n})`));
   if (C.G.pris[active(B, ADV).sp]) { const o = predictedOrder(B); parts.push(o === 'moi' ? 'Tu agis en premier' : o === 'adv' ? 'L\'adversaire est plus rapide' : 'Vitesses égales'); }
@@ -58,7 +68,8 @@ function bsay(t, ms = 1100) {
     log.push(t); if (log.length > 3) log.shift();
     bx.innerHTML = t; bx.classList.add('wait'); $('bact').innerHTML = '';
     const done = () => { txtNext = null; clearTimeout(tm); bx.classList.remove('wait'); res(); };
-    const tm = setTimeout(done, speedMs(ms)); txtNext = done;
+    const plain = t.replace(/<[^>]+>/g, '');
+    const tm = setTimeout(done, speedMs(Math.max(ms + 600, 900 + plain.length * 38))); txtNext = done;
   });
 }
 $('battle').addEventListener('pointerdown', e => { if (txtNext && !e.target.closest('button')) txtNext(); });
@@ -73,6 +84,7 @@ for (const [id, s] of [['sprM', MOI], ['sprE', ADV]]) {
 // ------------------------------------------------------------------ événements du moteur
 async function play(events) {
   for (const e of events) {
+    if (e.t === 'stat' && e.side == null) continue;
     const s = e.side;
     switch (e.t) {
       case 'attaque': {
@@ -83,6 +95,7 @@ async function play(events) {
       }
       case 'degats': {
         const sp = $(s === MOI ? 'sprM' : 'sprE');
+        const v = viewFor(s, e.uid); if (v) v.hp = e.hp;
         anim(sp, 'hit'); hit(e.eff > 1 || e.crit); buzz(s === MOI ? [20, 30, 20] : 15);
         if (e.eff > 1) anim($('field'), 'shake');
         popup(s, '−' + e.n); draw();
@@ -90,9 +103,9 @@ async function play(events) {
         if (e.txt) await bsay(e.txt, 900);
         break;
       }
-      case 'soin': draw(); popup(s, '+' + e.n, 'heal'); sfx.heal(); await bsay(e.txt, 1000); break;
-      case 'statut': draw(); if (e.s) sfx.status(); await bsay(e.txt, 1000); break;
-      case 'stat': draw(); popup(s, `${STG[e.stat]} ${e.n > 0 ? '▲' : '▼'}`, 'stat'); await bsay(e.txt, 900); break;
+      case 'soin': { const v = viewFor(s, e.uid); if (v) v.hp = e.hp; } draw(); popup(s, '+' + e.n, 'heal'); sfx.heal(); await bsay(e.txt, 1000); break;
+      case 'statut': { const v = viewFor(s, e.uid); if (v) v.status = e.s ? { k: e.s } : null; } draw(); if (e.s) sfx.status(); await bsay(e.txt, 1000); break;
+      case 'stat': if (view[s]) view[s].stages[e.stat] = Math.max(-6, Math.min(6, (view[s].stages[e.stat] || 0) + e.n)); draw(); popup(s, `${STG[e.stat]} ${e.n > 0 ? '▲' : '▼'}`, 'stat'); await bsay(e.txt, 900); break;
       case 'ko': {
         const m = C.G.equipe.concat(B.sides[ADV].team).find(x => x.uid === e.uid);
         if (m) cry(m.sp, C.D.echos[m.sp].stade, true);
@@ -100,6 +113,8 @@ async function play(events) {
         await bsay(e.txt, 1200); break;
       }
       case 'envoi': {
+        const p0 = pre.get(e.uid) || {}; const mm = monByUid(e.uid);
+        view[s] = { uid: e.uid, hp: p0.hp ?? mm.hp, status: p0.status ?? null, stages: { atk: 0, def: 0, spa: 0, res: 0, spe: 0 }, conf: 0 };
         setSpr(s, 'enter'); draw();
         const m = active(B, s); cry(m.sp, C.D.echos[m.sp].stade);
         await bsay(e.txt, 1000); break;
@@ -107,14 +122,14 @@ async function play(events) {
       case 'rappel': $(s === MOI ? 'sprM' : 'sprE').classList.add('recall'); await bsay(e.txt, 700); break;
       case 'meteo': draw(); await bsay(e.txt, 1100); break;
       case 'xp': draw(); await bsay(e.txt, 900); break;
-      case 'niveau': sfx.levelUp(); draw(); if (active(B, MOI)?.uid === e.uid) popup(MOI, 'Niveau ' + e.lvl, 'stat'); await bsay(e.txt, 1200); break;
+      case 'niveau': { const v = viewFor(MOI, e.uid); if (v) v.hp = monByUid(e.uid).hp; } sfx.levelUp(); draw(); if (active(B, MOI)?.uid === e.uid) popup(MOI, 'Niveau ' + e.lvl, 'stat'); await bsay(e.txt, 1200); break;
       case 'lanterne': await throwLantern(e); break;
       case 'capture': await captureAnim(e); break;
       case 'fin': case 'remplacer': break;
       default: draw(); await bsay(e.txt, 1000);
     }
   }
-  draw();
+  snapAll(); draw();
 }
 const LANT_SVG = `<svg viewBox="0 0 34 42"><path d="M11 6 q6 -8 12 0" stroke="#1d1a22" stroke-width="2" fill="none"/><path d="M6 10 L9 6 H25 L28 10 Z" fill="#4a4a5a" stroke="#1d1a22" stroke-width="2"/><rect x="6" y="10" width="22" height="24" rx="6" fill="#f0d880" stroke="#1d1a22" stroke-width="2.5"/><circle cx="17" cy="22" r="6" fill="#fff8d8"/><path d="M5 34 H29 L26 39 H8 Z" fill="#4a4a5a" stroke="#1d1a22" stroke-width="2"/></svg>`;
 let lantEl = null;
@@ -240,6 +255,7 @@ export async function startBattle(opt) {
   log = [];
   const bt = $('battle');
   bt.className = 'full on ' + (opt.ambiance || '') + (isNight() ? ' nuit' : '') + (C.reglages.vitesse !== 1 ? ' fast' : '');
+  snapAll();
   $('bact').innerHTML = ''; setSpr(ADV, 'enter'); setSpr(MOI, 'enter'); draw();
   cry(active(B, ADV).sp, D.echos[active(B, ADV).sp].stade);
   let result = null;
@@ -250,8 +266,9 @@ export async function startBattle(opt) {
     await bsay(`À toi, ${D.echos[active(B, MOI).sp].nom} !`, 900);
     let guard = 0;
     while (!B.result && guard++ < 500) {
-      if (B.needSwitch) { const i = await pickEcho(false, null, true); await play(forcedSwitch(B, i)); continue; }
+      if (B.needSwitch) { const i = await pickEcho(false, null, true); snapAll(); await play(forcedSwitch(B, i)); continue; }
       const act = await chooseAction();
+      snapAll();
       await play(resolveTurn(B, act));
     }
     result = B.result || 'run';

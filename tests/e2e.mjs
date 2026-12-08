@@ -55,15 +55,15 @@ await p.reload(); await sleep(900);
 await p.click('[data-slot="1"]'); await sleep(300);
 await p.click('.starter[data-k="b"]'); await sleep(500);
 await clearDialogs();
-ok(await p.evaluate(() => window.__brumes.C.G.quetes.q_ilse === 'active'), 'prologue joué, quête « Trouver Ilse » active');
+ok(await p.evaluate(() => window.__brumes.C.G.quetes.q_ilse === 'active'), 'prologue joué, quête « Trouver Claire » active');
 
 // le passage nord est bloqué sans Écho
 await tele(10, 1, 'up');
 await p.keyboard.down('ArrowUp'); await sleep(400); await p.keyboard.up('ArrowUp'); await sleep(300);
 await clearDialogs();
-ok(await p.evaluate(() => window.__brumes.C.G.carte === 'gue'), 'sortie nord fermée tant qu\'on n\'a pas vu Ilse');
+ok(await p.evaluate(() => window.__brumes.C.G.carte === 'gue'), 'sortie nord fermée tant qu\'on n\'a pas vu Claire');
 
-// Ilse : choix du premier Écho
+// Claire : choix du premier Écho
 await tele(5, 6, 'up'); await pressA();
 for (let i = 0; i < 8; i++) { if (await p.locator('.starter[data-s]').count()) break; await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
 await p.click('.starter[data-s="gouttelin"]'); await sleep(250);
@@ -122,19 +122,19 @@ await p.evaluate(() => window.__brumes.W.enterMap('moulin', 10, 3, 'up')); await
 await pressA(); await clearDialogs(6); await sleep(1500);
 await p.screenshot({ path: SHOTS + '/e2e-10-gardien.png' });
 await fight(); await settle();
-ok(await p.evaluate(() => !!window.__brumes.C.G.flags.aubin), 'Gardien Aubin battu');
+ok(await p.evaluate(() => !!window.__brumes.C.G.flags.aubin), 'Gardien Bernard battu');
 await tele(10, 2, 'up'); await pressA();
 for (let i = 0; i < 6; i++) { if (await p.locator('#panel2 [data-i="0"]').count() && await p.locator('#panel2 [data-i="0"]').isVisible()) break; await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
 await p.click('#panel2 [data-i="0"]'); await sleep(300); await clearDialogs();
 ok(await p.evaluate(() => !!window.__brumes.C.G.flags.sceau1), 'premier Sceau brisé');
 await p.screenshot({ path: SHOTS + '/e2e-11-sceau.png' });
 
-// retour chez Ilse : prime et fin du jalon
+// retour chez Claire : prime et fin du jalon
 await p.evaluate(() => window.__brumes.W.enterMap('gue', 5, 6, 'up')); await sleep(500);
 await pressA();
 for (let i = 0; i < 20; i++) { const b = p.locator('#panel .btn.primary', { hasText: 'Continuer' }); if (await b.count() && await b.isVisible()) { await p.screenshot({ path: SHOTS + '/e2e-12-fin.png' }); await b.click(); break; } await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
 await settle();
-ok(await p.evaluate(() => !!window.__brumes.C.G.flags.fin_jalon && window.__brumes.C.G.rep.halcyon >= 1), 'fin du jalon 1 atteinte chez Ilse');
+ok(await p.evaluate(() => !!window.__brumes.C.G.flags.fin_jalon && window.__brumes.C.G.rep.halcyon >= 1), 'fin du jalon 1 atteinte chez Claire');
 
 ok(errors.length === 0, 'aucune erreur JavaScript' + (errors.length ? ' : ' + errors.join(' | ') : ''));
 await b.close();

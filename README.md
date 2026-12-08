@@ -3,16 +3,16 @@
 RPG de capture et de combat au tour par tour pour adultes, jouable sur téléphone comme une appli installée (PWA).
 Il reprend le moteur et les recettes de *Pattes d'Aventure* : monde vu de dessus, toucher pour marcher, bouton A, capture, équipe de 6, évolutions, encyclopédie, sauvegarde et export.
 
-**Jalon 1** : la Basse-Vallée jouable de bout en bout, de l'arrivée au Gué-des-Saules jusqu'au premier Sceau brisé.
+**Jalon 1** : la Basse-Vallée jouable de bout en bout, de l'arrivée à Saint-Rémy jusqu'au premier Sceau brisé.
 
 ## Contenu du jalon 1
 
-- 3 cartes : Gué-des-Saules, Route des Prés-Gris, Moulin-aux-Brumes.
+- 3 cartes : Saint-Rémy, Route des Prés, Moulin de Vernay.
 - 22 Échos (dont 3 de départ), 52 attaques, 14 talents, 9 objets.
 - 11 types avec la table de la spec, 6 statistiques, tempérament, potentiel (étoiles), talent, objet tenu.
 - Combats : 4 attaques avec priorité et effets, statuts, crans de statistiques, météo, coups critiques, confusion, peur.
 - IA en trois niveaux : simple (sauvages), tactique (dresseurs), gardien (soins, changements d'Écho).
-- 5 dresseurs qui repèrent le joueur, le Gardien Aubin, un dilemme avec réputation (Halcyon et villages).
+- 5 dresseurs qui repèrent le joueur, le Gardien Bernard, un dilemme avec réputation (Halcyon et villages).
 - Haltes espacées (soin + réserve), plafond de niveau avant le Sceau, sac limité à 5 soins par objet.
 - Brume animée, cycle jour et nuit réel (Lanterneau n'apparaît que la nuit), cris générés par espèce.
 - 3 emplacements de sauvegarde (IndexedDB, stockage persistant), export et import par fichier ou code.

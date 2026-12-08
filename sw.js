@@ -1,5 +1,5 @@
 // Fonctionnement hors ligne. Changer VERSION force la mise à jour chez les joueurs.
-const VERSION = 'brumes-0.1.0';
+const VERSION = 'brumes-0.1.1';
 const FICHIERS = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './data/jeu.json',
   './js/main.js', './js/save.js', './js/audio.js',

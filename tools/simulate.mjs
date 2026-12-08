@@ -48,5 +48,5 @@ for (const starter of ['mechelot', 'gouttelin', 'bourgeon']) {
     // équipe préparée : un Écho Orage dans l'équipe
     if (run([newEcho(D, starter, 13, rng), newEcho(D, 'etincelot', 13, rng), ...[0, 1].map(() => newEcho(D, rng.pick(pool), 12, rng))], boss(), 'gardien', A.objets).win) w2++;
   }
-  console.log(`Gardien Aubin vs ${D.echos[starter].nom} + 3 Échos au hasard : ${(w / n * 100).toFixed(0)} % de victoires · avec un Étincelot : ${(w2 / n * 100).toFixed(0)} %`);
+  console.log(`Gardien Bernard vs ${D.echos[starter].nom} + 3 Échos au hasard : ${(w / n * 100).toFixed(0)} % de victoires · avec un Étincelot : ${(w2 / n * 100).toFixed(0)} %`);
 }
