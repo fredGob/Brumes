@@ -447,7 +447,7 @@ function endOfTurn(st, ev) {
     const mx = maxHp(D, m), k = m.status?.k;
     let n = 0, txt = '';
     if (k === 'brn') { n = Math.max(1, Math.floor(mx / 16)); txt = `${label(st, s)} souffre de sa brûlure.`; }
-    if (k === 'psn') { n = Math.max(1, Math.floor(mx / 8)); txt = `${label(st, s)} souffre du poison.`; }
+    if (k === 'psn') { n = Math.max(1, Math.floor(mx / 16)); txt = `${label(st, s)} souffre du poison.`; }
     if (k === 'tox') { n = Math.max(1, Math.floor(mx * m.status.n / 16)); m.status.n++; txt = `${label(st, s)} souffre du poison.`; }
     if (n) { m.hp = Math.max(0, m.hp - n); ev.push({ t: 'degats', side: s, uid: m.uid, n, hp: m.hp, eff: 1, txt }); }
     if (m.hp > 0 && m.talent === 'racines' && m.hp < mx) {
