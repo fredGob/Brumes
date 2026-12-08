@@ -2,7 +2,7 @@
 import { C, $, tap, toast } from './ui/ctx.js';
 import { makeRng } from './engine/rng.js';
 import { listSlots, loadSlot, deleteSlot, askPersistence } from './save.js';
-import { unlockAudio, sfx } from './audio.js';
+import { unlockAudio, sfx, music } from './audio.js';
 import { drawPerson, JOUEUR } from './ui/art.js';
 import { newGameState, persist, updateHud } from './ui/game.js';
 import * as W from './ui/world.js';
@@ -59,11 +59,15 @@ function slotMenu(n, g) {
 }
 function newGame(slot) {
   const p = M.openPanel(`<h3>Qui est l'arpenteur ?</h3><div class="starters">${Object.keys(JOUEUR).map(k => `<button class="starter" data-k="${k}"><canvas width="90" height="90"></canvas></button>`).join('')}</div>
-    <div class="sect">Mode</div><div class="q"><b>Normal</b> : exigeant. Les Gardiens jouent avec une stratégie, les soins sont rares.</div>
-    <p class="muted" style="font-size:13px">Les modes Éprouvant et Serment arriveront dans un prochain jalon.</p>`);
+    <div class="sect">Mode</div>
+    <div class="modes"><button class="q mode on" data-m="normal"><b>Normal</b> : exigeant. Les Gardiens jouent avec une stratégie, les soins sont rares.</button>
+    <button class="q mode" data-m="eprouvant"><b>Éprouvant</b> : Gardiens au potentiel maximal et mieux équipés. Aucun objet de soin pendant leurs combats.</button></div>
+    <p class="muted" style="font-size:13px">On peut passer d'Éprouvant à Normal en cours de partie, jamais l'inverse. Choisis ton mode, puis touche ton arpenteur.</p>`);
+  let mode = 'normal';
+  p.querySelectorAll('.mode').forEach(b => tap(b, () => { mode = b.dataset.m; p.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x === b)); }));
   p.querySelectorAll('.starter').forEach(b => {
     const c = b.querySelector('canvas').getContext('2d'); drawPerson(c, 45, 58, 70, 'down', 0, JOUEUR[b.dataset.k]);
-    tap(b, () => { M.closePanel(); startGame(newGameState(slot, b.dataset.k, 'normal'), true); });
+    tap(b, () => { M.closePanel(); startGame(newGameState(slot, b.dataset.k, mode), true); });
   });
 }
 
@@ -72,7 +76,7 @@ async function startGame(g, fresh = false) {
   C.G = g; C.busy = false;
   await askPersistence();
   $('title').classList.remove('on');
-  W.resize(); W.setMap(g.carte); W.placePlayer(g.x, g.y, g.dir);
+  W.resize(); W.setMap(g.carte); W.placePlayer(g.x, g.y, g.dir); music.play(C.D.monde.cartes[g.carte].musique || 'vallee');
   W.showZone(C.D.monde.cartes[g.carte].nom);
   updateHud(); persist(true);
   clearInterval(playTimer);

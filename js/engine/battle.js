@@ -173,7 +173,7 @@ export function aiAction(st, s = ADV) {
     return { type: 'move', move: rng.pick(useful.length ? useful : moves) };
   }
   // tactique et gardien
-  if (side.ia === 'gardien' && !st.noItems) {
+  if (side.ia === 'gardien') {
     const heal = side.objets.findIndex(o => st.D.objets[o]?.cat === 'soin');
     if (heal >= 0 && me.hp < maxHp(st.D, me) * 0.3 && rng.chance(0.85)) return { type: 'item', item: side.objets[heal], target: side.active };
   }
@@ -447,7 +447,7 @@ function endOfTurn(st, ev) {
     const mx = maxHp(D, m), k = m.status?.k;
     let n = 0, txt = '';
     if (k === 'brn') { n = Math.max(1, Math.floor(mx / 16)); txt = `${label(st, s)} souffre de sa brûlure.`; }
-    if (k === 'psn') { n = Math.max(1, Math.floor(mx / 8)); txt = `${label(st, s)} souffre du poison.`; }
+    if (k === 'psn') { n = Math.max(1, Math.floor(mx / 16)); txt = `${label(st, s)} souffre du poison.`; }
     if (k === 'tox') { n = Math.max(1, Math.floor(mx * m.status.n / 16)); m.status.n++; txt = `${label(st, s)} souffre du poison.`; }
     if (n) { m.hp = Math.max(0, m.hp - n); ev.push({ t: 'degats', side: s, uid: m.uid, n, hp: m.hp, eff: 1, txt }); }
     if (m.hp > 0 && m.talent === 'racines' && m.hp < mx) {

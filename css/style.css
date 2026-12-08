@@ -218,3 +218,6 @@ textarea{width:100%;height:96px;background:#17171c;color:var(--ink);border:1px s
 @keyframes popup{0%{opacity:0;transform:translate(-50%,-20%)}15%{opacity:1;transform:translate(-50%,-70%)}100%{opacity:0;transform:translate(-50%,-170%)}}
 @keyframes fshake{25%{transform:translate(-5px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
 .fast .spr,.fast .pop{animation-duration:.2s!important;transition-duration:.15s!important}
+.modes{display:flex;flex-direction:column;gap:6px}
+.q.mode{text-align:left;border:1px solid #3a3b44;opacity:.7;width:100%}
+.q.mode.on{border-color:var(--accent);opacity:1}

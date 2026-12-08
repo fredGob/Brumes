@@ -2,7 +2,8 @@
 // choix du premier Écho, apprentissage, évolution, export de la partie.
 import { C, $, wait, tap, toast, esc } from './ctx.js';
 import { echoImg, typeIcon, typeChip } from './art.js';
-import { sfx, cry } from '../audio.js';
+import { sfx, cry, music } from '../audio.js';
+import { currentMap } from './world.js';
 import { calcStats, maxHp, xpNeed, STATS, STAT_NOM, evolutionReady, evolve, newEcho, moveSlot, typeEff } from '../engine/creature.js';
 import { persist, updateHud, addItem, useItem, itemCount, priceOf, healAll, hpColor, typesHtml, FACTIONS, SAC_MAX_SOIN } from './game.js';
 import { exportCode, importCode, storeSettings, saveSlot } from '../save.js';
@@ -159,7 +160,7 @@ export function typeTable() {
 // ------------------------------------------------------------------ sac
 export function bagScreen() {
   const D = C.D;
-  const cats = [['soin', 'Soins'], ['remede', 'Remèdes'], ['lanterne', 'Lanternes'], ['tenu', 'Objets à tenir'], ['evolution', 'Objets d\'évolution']];
+  const cats = [['soin', 'Soins'], ['remede', 'Remèdes'], ['lanterne', 'Lanternes'], ['tenu', 'Objets à tenir'], ['evolution', 'Objets d\'évolution'], ['quete', 'Objets de quête']];
   const html = cats.map(([c, nom]) => {
     const it = Object.keys(C.G.sac).filter(k => D.objets[k].cat === c && C.G.sac[k] > 0);
     if (!it.length) return '';
@@ -184,6 +185,7 @@ async function pickTeam(title, okFn) {
 async function useFromBag(k) {
   const D = C.D, O = D.objets[k];
   if (O.cat === 'lanterne') { toast('Les Lanternes s\'utilisent en combat, contre un Écho sauvage.'); return; }
+  if (O.cat === 'quete') { toast(O.desc); return; }
   if (O.cat === 'soin') {
     const m = await pickTeam(`${O.nom} : sur quel Écho ?`, m => m.hp > 0 && m.hp < maxHp(D, m)); if (!m) return;
     const mx = maxHp(D, m), n = Math.min(mx - m.hp, Math.ceil(mx * parseInt(O.effet.split(':')[1], 10) / 100));
@@ -211,7 +213,7 @@ export function journalScreen() {
   openPanel(`<h3>Journal</h3><div class="sect">En cours</div>${act.map(([id]) => `<div class="q">${txt(id)}</div>`).join('') || '<p class="muted">Rien pour le moment.</p>'}
     ${done.length ? `<div class="sect">Terminées</div>${done.map(([id]) => `<div class="q done">${txt(id)}</div>`).join('')}` : ''}
     <div class="sect">Réputation</div><table class="stbl">${rep}</table>
-    <p class="muted" style="font-size:13px">Temps de jeu : ${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')} · Mode ${C.G.mode === 'normal' ? 'Normal' : C.G.mode}</p>`);
+    <p class="muted" style="font-size:13px">Temps de jeu : ${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')} · Mode ${C.G.mode === 'eprouvant' ? 'Éprouvant' : 'Normal'}</p>`);
 }
 
 // ------------------------------------------------------------------ réglages, export
@@ -219,14 +221,17 @@ export function settingsScreen() {
   const R = C.reglages;
   const p = openPanel(`<h3>Réglages</h3>
     <button class="toggle" data-set="son"><span>Bruitages</span><span class="sw ${R.son ? 'on' : ''}"></span></button>
+    <button class="toggle" data-set="musique"><span>Musique</span><span class="sw ${R.musique !== false ? 'on' : ''}"></span></button>
     <button class="toggle" data-set="vibration"><span>Vibrations</span><span class="sw ${R.vibration ? 'on' : ''}"></span></button>
     <div class="toggle"><span>Animations de combat</span><span class="seg">${[[1, '×1'], [2, '×2'], [0, 'Instant']].map(([v, l]) => `<button data-v="${v}" class="${R.vitesse === v ? 'on' : ''}">${l}</button>`).join('')}</span></div>
     <div class="toggle"><span>Taille du texte</span><span class="seg">${[[0.9, 'A−'], [1, 'A'], [1.15, 'A+']].map(([v, l]) => `<button data-f="${v}" class="${R.taille === v ? 'on' : ''}">${l}</button>`).join('')}</span></div>
     <div class="sect">Partie</div>
+    ${C.G.mode === 'eprouvant' ? '<p class="muted" style="font-size:13px">Mode Éprouvant. Tu peux passer en Normal, mais tu ne pourras plus revenir en arrière.</p><button class="btn small" id="sNorm" style="width:100%;margin-bottom:8px">Passer en mode Normal</button>' : ''}
     <div class="grid2"><button class="btn small" id="sExp">Exporter la partie</button><button class="btn small" id="sImp">Importer une partie</button><button class="btn small" id="sTitre">Écran titre</button></div>`);
-  bind(p, '[data-set]', el => { R[el.dataset.set] = !R[el.dataset.set]; storeSettings(R); settingsScreen(); });
+  bind(p, '[data-set]', el => { const k = el.dataset.set; R[k] = k === 'musique' ? R[k] === false : !R[k]; storeSettings(R); if (k === 'musique' || k === 'son') { music.stop(); if (R.son && R.musique !== false) music.play(currentMap()?.musique || 'vallee'); } settingsScreen(); });
   bind(p, '[data-v]', el => { R.vitesse = +el.dataset.v; storeSettings(R); settingsScreen(); });
   bind(p, '[data-f]', el => { R.taille = +el.dataset.f; storeSettings(R); applyFont(); settingsScreen(); });
+  const sn = p.querySelector('#sNorm'); if (sn) tap(sn, async () => { if (await confirmBox('Passer définitivement en mode Normal ?', 'Passer en Normal', 'Annuler')) { C.G.mode = 'normal'; persist(true); settingsScreen(); } });
   tap(p.querySelector('#sExp'), () => exportScreen());
   tap(p.querySelector('#sImp'), () => importScreen(C.G.slot));
   tap(p.querySelector('#sTitre'), async () => { await persist(true); location.reload(); });
@@ -318,9 +323,13 @@ export async function evolveScene(m, to) {
 
 // ------------------------------------------------------------------ fin du jalon
 export async function endMilestone() {
-  openPanel(`<h3>Fin de l'acte 1, première partie</h3>
-    <p>Le premier Sceau est brisé. La brume recule sur la Basse-Vallée, et avec elle le chant du Moulinelle.</p>
-    <p class="muted">Ce jalon s'arrête ici. Tu peux continuer à explorer, compléter l'encyclopédie et entraîner ton équipe : ta partie sera reprise telle quelle dans la suite.</p>
+  const fin = C.G.flags.sceau3;
+  openPanel((fin ? `<h3>Fin de l'acte 1</h3>
+    <p>Trois Sceaux sont brisés. Le Moulinelle, le Tailleroc et la Dame du lac se sont tus, et la brume a quitté la Basse-Vallée et l'abbaye.</p>
+    <p>Halcyon est satisfaite de son arpenteur. Le Cercle, lui, connaît maintenant ton visage.</p>`
+    : `<h3>Fin de l'acte 1, première partie</h3>
+    <p>Le premier Sceau est brisé. La brume recule sur la Basse-Vallée, et avec elle le chant du Moulinelle.</p>`)
+    + `<p class="muted">Ce jalon s'arrête ici. Tu peux continuer à explorer, compléter l'encyclopédie et entraîner ton équipe : ta partie sera reprise telle quelle dans la suite.</p>
     <div class="row"><button class="btn primary" data-x>Continuer</button></div>`, { close: false });
   tap($('panel').querySelector('[data-x]'), () => closePanel());
   await whenClosed();

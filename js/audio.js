@@ -63,3 +63,57 @@ export const sfx = {
   status: () => blip(300, 0.2, 'triangle', 0.1),
 };
 export function buzz(ms) { if (C.reglages.vibration && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* rien */ } } }
+
+// ------------------------------------------------------------------ musique
+// Thèmes génératifs en attendant les morceaux définitifs : nappe d'accords, basse et mélodie
+// tirées au hasard dans une gamme. Si un fichier audio/<thème>.ogg existe dans monde.musiques,
+// il remplacera le thème généré (prévu par la spec, chargé région par région).
+const THEMES = {
+  vallee: { root: 220, bpm: 76, scale: [0, 2, 4, 7, 9], prog: [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [7, 11, 14]], dens: 0.32, lead: 'triangle', bass: false },
+  foret: { root: 196, bpm: 58, scale: [0, 2, 3, 7, 8], prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [-5, -1, 2]], dens: 0.22, lead: 'sine', bass: false },
+  carriere: { root: 174.6, bpm: 84, scale: [0, 2, 5, 7, 10], prog: [[0, 7, 12], [-2, 5, 10], [3, 7, 10], [-5, 2, 7]], dens: 0.3, lead: 'triangle', bass: true },
+  combat: { root: 164.8, bpm: 132, scale: [0, 3, 5, 7, 10], prog: [[0, 3, 7], [0, 3, 7], [-4, 0, 3], [-2, 2, 5]], dens: 0.62, lead: 'square', bass: true },
+  gardien: { root: 146.8, bpm: 120, scale: [0, 1, 3, 7, 8], prog: [[0, 3, 7], [1, 5, 8], [-4, 0, 3], [-5, -1, 2]], dens: 0.7, lead: 'sawtooth', bass: true },
+};
+let cur = null, timer = null, mGain = null, nextT = 0, step = 0;
+function mus() { const a = ac(); return a && C.reglages.musique !== false ? a : null; }
+function note(a, out, f, t, d, type, v) {
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.08, d * 0.3));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05);
+}
+function tick() {
+  const a = mus(); if (!a || !cur) return;
+  const th = THEMES[cur], beat = 60 / th.bpm / 2; // croches
+  while (nextT < a.currentTime + 0.4) {
+    const bar = Math.floor(step / 8) % th.prog.length, inBar = step % 8, ch = th.prog[bar];
+    const hz = s => th.root * Math.pow(2, s / 12);
+    if (inBar === 0) for (const s of ch) note(a, mGain, hz(s), nextT, beat * 8.2, 'sine', 0.05);
+    if (th.bass && inBar % 4 === 0) note(a, mGain, hz(ch[0] - 12), nextT, beat * 1.6, 'triangle', 0.12);
+    if (Math.random() < th.dens && inBar % (th.dens > 0.5 ? 1 : 2) === 0) {
+      const deg = th.scale[Math.floor(Math.random() * th.scale.length)] + (Math.random() < 0.3 ? 12 : 0);
+      note(a, mGain, hz(deg + 12), nextT, beat * (1.2 + Math.random()), th.lead, th.lead === 'square' || th.lead === 'sawtooth' ? 0.035 : 0.07);
+    }
+    nextT += beat; step++;
+  }
+}
+export const music = {
+  play(theme) {
+    if (!THEMES[theme]) theme = 'vallee';
+    if (cur === theme && timer) return;
+    this.stop(); cur = theme;
+    const a = mus(); if (!a) return;
+    mGain = a.createGain(); const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    mGain.gain.setValueAtTime(0.0001, a.currentTime); mGain.gain.exponentialRampToValueAtTime(0.5, a.currentTime + 1.5);
+    mGain.connect(lp); lp.connect(a.destination);
+    nextT = a.currentTime + 0.1; step = 0; timer = setInterval(tick, 120); tick();
+  },
+  stop() {
+    clearInterval(timer); timer = null;
+    if (mGain && AC) { const g = mGain; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 0.6); } catch (e) { /* rien */ } setTimeout(() => g.disconnect(), 800); }
+    mGain = null; cur = null;
+  },
+  get theme() { return cur; },
+};
