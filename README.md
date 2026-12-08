@@ -13,7 +13,7 @@ Il reprend le moteur et les recettes de *Pattes d'Aventure* : monde vu de dessus
 - Menu de halte : réserve et voyage rapide entre les haltes déjà activées.
 - Mode Éprouvant au choix en début de partie (Gardiens au potentiel maximal, pas d'objet de soin contre eux). On peut repasser en Normal dans les Réglages.
 - Musique : un thème par région, un thème de combat, un thème de Gardien (générés par le jeu). Les morceaux Suno les remplacent dès qu'ils sont déposés dans `audio/` et déclarés dans `monde.json` (voir `audio/LISEZMOI.txt`).
-- 10 dresseurs de plus, 2 dilemmes (galerie des Taupiots, grelot de Julien), plafond de niveau 13, 17 puis 23.
+- 10 dresseurs de plus, 2 dilemmes (galerie des Taupiots, grelot de Julien). Pas de plafond de niveau (choix de Fred) : seuls les Échos bien au-dessus du niveau de la zone gagnent moins d'XP.
 
 ## Contenu du jalon 1
 
@@ -23,7 +23,7 @@ Il reprend le moteur et les recettes de *Pattes d'Aventure* : monde vu de dessus
 - Combats : 4 attaques avec priorité et effets, statuts, crans de statistiques, météo, coups critiques, confusion, peur.
 - IA en trois niveaux : simple (sauvages), tactique (dresseurs), gardien (soins, changements d'Écho).
 - 5 dresseurs qui repèrent le joueur, le Gardien Bernard, un dilemme avec réputation (Halcyon et villages).
-- Haltes espacées (soin + réserve), plafond de niveau avant le Sceau, sac limité à 5 soins par objet.
+- Haltes espacées (soin + réserve), sac limité à 5 soins par objet.
 - Brume animée, cycle jour et nuit réel (Lanterneau n'apparaît que la nuit), cris générés par espèce.
 - 3 emplacements de sauvegarde (IndexedDB, stockage persistant), export et import par fichier ou code.
 - Fonctionne hors ligne après le premier lancement.

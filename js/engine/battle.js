@@ -496,7 +496,7 @@ function awardXp(st, ev, foe) {
   for (const m of team) {
     let amt = share;
     if (m.lvl >= st.zoneLevel + 5) amt = Math.max(1, Math.floor(amt * 0.2));
-    if (m.lvl >= st.cap) { ev.push({ t: 'msg', txt: `${nameOf(D, m)} a atteint le plafond de niveau (${st.cap}).` }); continue; }
+    if (m.lvl >= st.cap) { ev.push({ t: 'msg', txt: `${nameOf(D, m)} a atteint le plafond de niveau (${st.cap}). Brise le prochain Sceau pour progresser.` }); continue; }
     ev.push({ t: 'xp', uid: m.uid, n: amt, txt: `${nameOf(D, m)} gagne ${amt} points d'expérience.` });
     for (const e of gainXp(D, m, amt, st.cap)) {
       if (e.t === 'niveau') ev.push({ ...e, txt: `${nameOf(D, m)} passe au niveau ${e.lvl} !` });

@@ -1,6 +1,6 @@
 {
   "depart": {"carte": "gue", "x": 10, "y": 17, "dir": "up", "eclats": 300},
-  "plafond_niveau": [{"avant": "sceau1", "niveau": 13}, {"avant": "sceau2", "niveau": 17}, {"avant": "sceau3", "niveau": 23}],
+  "plafond_niveau": [],
   "musiques": {},
   "cartes": {
     "gue": {"nom": "Saint-Rémy", "fichier": "gue.txt", "ambiance": "village", "nord": {"vers": "pres", "requiert": "starter", "refus": ["Claire Morel t'attend au bureau d'Halcyon avant de partir sur la route."]}, "rencontres": {"herbes": {"niveaux": [3, 5], "table": [["pailleron", 50], ["piaflin", 40], ["caillouche", 10]]}}, "halte": [12, 9], "portes": {"4,4": ["Le bureau d'Halcyon. Une plaque de cuivre neuve, déjà ternie par l'humidité."], "17,4": ["La maison d'Aude. Les volets sont tirés."], "4,10": ["Le Comptoir. On y vend ce que la compagnie veut bien faire remonter."], "17,10": ["Une maison vide. La brume a gonflé le bois de la porte."]}, "panneaux": {"8,4": ["Saint-Rémy. Au nord : Route des Prés, puis Moulin de Vernay.", "À l'est : Chemin des Carrières."]}, "est": {"vers": "chemin", "requiert": "prime1", "refus": ["La route des carrières part vers l'est.", "Claire Morel voudra sans doute te voir avant que tu t'éloignes."]}, "musique": "vallee"},
