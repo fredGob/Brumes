@@ -1,0 +1,10 @@
+id;nom;categorie;prix;effet;description
+baume;Baume;soin;300;soin:40;Rend 40 % des PV d'un Écho.
+grand_baume;Grand baume;soin;1200;soin:100;Rend tous les PV d'un Écho.
+remede;Remède;remede;450;remede;Soigne le statut d'un Écho.
+lanterne;Lanterne;lanterne;200;capture:1;Capture un Écho sauvage affaibli.
+lanterne_argent;Lanterne d'argent;lanterne;600;capture:1.6;Une Lanterne plus efficace.
+lanterne_aube;Lanterne d'aube;lanterne;1500;capture:2.4;La meilleure des Lanternes.
+fragment_charge;Fragment chargé;evolution;0;evolution;Un éclat qui crépite. Fait évoluer certains Échos.
+baie_ronce;Baie de ronce;tenu;0;tenu:baie;Tenue : rend 1/4 des PV une fois sous la moitié.
+bandeau;Bandeau de force;tenu;0;tenu:bandeau;Tenu : +20 % aux attaques physiques.
