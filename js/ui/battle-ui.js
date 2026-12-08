@@ -231,6 +231,7 @@ export async function startBattle(opt) {
   const D = C.D;
   C.busy = true;
   closeAll();
+  $('toast').classList.remove('on');
   $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go'); sfx.encounter();
   await wait(550);
   if (!C.G.equipe.some(m => m.hp > 0)) { C.busy = false; return 'lose'; }
