@@ -99,12 +99,20 @@ function tick() {
     nextT += beat; step++;
   }
 }
+let fileEl = null;
 export const music = {
   play(theme) {
     if (!THEMES[theme]) theme = 'vallee';
-    if (cur === theme && timer) return;
+    if (cur === theme && (timer || fileEl)) return;
     this.stop(); cur = theme;
     const a = mus(); if (!a) return;
+    // morceau enregistré (audio/<thème>.ogg déclaré dans monde.musiques) : il remplace le thème généré
+    const f = C.D?.monde?.musiques?.[theme];
+    if (f) {
+      fileEl = new Audio(f); fileEl.loop = true; fileEl.volume = 0.45;
+      fileEl.play().catch(() => { fileEl = null; if (cur === theme) { cur = null; this.play(theme); } });
+      return;
+    }
     mGain = a.createGain(); const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
     mGain.gain.setValueAtTime(0.0001, a.currentTime); mGain.gain.exponentialRampToValueAtTime(0.5, a.currentTime + 1.5);
     mGain.connect(lp); lp.connect(a.destination);
@@ -112,6 +120,7 @@ export const music = {
   },
   stop() {
     clearInterval(timer); timer = null;
+    if (fileEl) { const el = fileEl; fileEl = null; let v = el.volume; const fade = setInterval(() => { v -= 0.05; if (v <= 0) { clearInterval(fade); el.pause(); } else el.volume = v; }, 40); }
     if (mGain && AC) { const g = mGain; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 0.6); } catch (e) { /* rien */ } setTimeout(() => g.disconnect(), 800); }
     mGain = null; cur = null;
   },

@@ -85,9 +85,8 @@ export function teamScreen() {
 }
 
 // ------------------------------------------------------------------ réserve (aux haltes)
-export async function reserveScreen() {
-  const ok = await confirmBox('Gérer ta réserve d\'Échos ?', 'Ouvrir la réserve', 'Plus tard');
-  if (!ok) return;
+export async function reserveScreen(direct = false) {
+  if (!direct) { const ok = await confirmBox('Gérer ta réserve d\'Échos ?', 'Ouvrir la réserve', 'Plus tard'); if (!ok) return; }
   const D = C.D;
   let sel = null; // {from:'e'|'r', i}
   const draw = () => {

@@ -10,7 +10,7 @@ import * as M from './ui/menus.js';
 import { hooks as scriptHooks, runNamed } from './ui/script.js';
 import { startBattle, trainerBattle } from './ui/battle-ui.js';
 
-export const VERSION = '0.1.2';
+export const VERSION = '0.2.0';
 
 // branchements entre modules
 Object.assign(scriptHooks, { trainerBattle, chooseStarter: M.chooseStarter, shop: M.shop, choice: M.choice, endMilestone: M.endMilestone });
@@ -23,7 +23,7 @@ document.addEventListener('pointerdown', () => unlockAudio(), { capture: true, o
 
 async function boot() {
   M.applyFont();
-  $('ver').textContent = 'Jalon 1 · v' + VERSION;
+  $('ver').textContent = 'Jalon 2 · v' + VERSION;
   try { C.D = await (await fetch('data/jeu.json')).json(); }
   catch (e) { $('titleBtns').innerHTML = '<p>Impossible de charger les données du jeu.</p>'; return; }
   C.rng = makeRng((Date.now() ^ (Math.random() * 1e9)) >>> 0);

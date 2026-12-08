@@ -1,5 +1,5 @@
 // Fonctionnement hors ligne. Réseau d'abord (toujours la dernière version en ligne), cache si hors ligne.
-const VERSION = 'brumes-0.1.2';
+const VERSION = 'brumes-0.2.0';
 const FICHIERS = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './data/jeu.json',
   './js/main.js', './js/save.js', './js/audio.js',

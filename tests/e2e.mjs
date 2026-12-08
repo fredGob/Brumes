@@ -39,7 +39,7 @@ async function fight(pref = 'move', maxTurns = 40) {
     if (!st.on) { await settle(); return; }
     if (st.sw) { await p.locator('#bact .swc:not([disabled])').first().click(); }
     else if (pref === 'capture' && st.sb.some(t => t.startsWith('Lanterne'))) { await p.locator('#bact .sb', { hasText: 'Lanterne' }).click(); await sleep(250); const l = p.locator('#bact .sb', { hasText: 'Lanterne' }); if (await l.count()) await l.first().click(); }
-    else if (st.moves) { const sup = p.locator('#bact .mvb:not([disabled]):has(.eff.x2)'); if (await sup.count()) await sup.first().click(); else await p.locator('#bact .mvb:not([disabled])').last().click(); }
+    else if (st.moves) { const sup = p.locator('#bact .mvb:not([disabled]):has(.eff.x2)'); if (await sup.count()) await sup.first().click(); else { const att = p.locator('#bact .mvb:not([disabled])').filter({ hasNotText: 'Statut' }); if (await att.count()) await att.last().click(); else await p.locator('#bact .mvb:not([disabled])').last().click(); } }
     else { await p.dispatchEvent('#battle', 'pointerdown'); }
     await sleep(120);
     // panneaux d'après-combat (apprentissage, évolution)
@@ -164,12 +164,12 @@ ok(await carte() === 'marais', 'route du marais ouverte');
 await p.screenshot({ path: SHOTS + '/e2e-14-marais.png' });
 // nage : le Gouttelin (Marée) permet d'entrer dans l'eau
 await heal(45); await tele(7, 5, 'up'); await walk('ArrowUp');
-ok(await p.evaluate(() => window.__brumes.C.G.y === 4), 'un Écho Marée permet de nager');
+ok(await p.evaluate(() => window.__brumes.C.G.y <= 4 && window.__brumes.C.G.carte === 'marais'), 'un Écho Marée permet de nager');
 // Vaucelles : halte et voyage rapide
 await p.evaluate(() => window.__brumes.W.enterMap('vaucelles', 16, 9, 'up')); await sleep(500);
 await pressA();
-for (let i = 0; i < 12; i++) { const r = p.locator('#panel2 [data-i="0"]'); if (await r.count() && await r.isVisible()) { await p.screenshot({ path: SHOTS + '/e2e-15-voyage.png' }); await r.click(); break; } const k = p.locator('#panel .btn', { hasText: 'Fermer' }); await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
-for (let i = 0; i < 3; i++) { await sleep(500); await p.evaluate(() => window.__brumes.M.closeAll()); } await clearDialogs();
+for (let i = 0; i < 40; i++) { const r = p.locator('#panel2 .btn', { hasText: 'Repartir' }); if (await r.count() && await r.isVisible()) { await p.screenshot({ path: SHOTS + '/e2e-15-halte.png' }); await r.click(); break; } await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
+await clearDialogs();
 ok(await p.evaluate(() => !window.__brumes.C.busy && Object.keys(window.__brumes.C.G.haltes || {}).includes('vaucelles')), 'halte de Vaucelles activée');
 await p.evaluate(() => window.__brumes.W.enterMap('foret', 18, 2, 'up')); await sleep(600);
 await p.screenshot({ path: SHOTS + '/e2e-16-foret.png' });

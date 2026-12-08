@@ -396,13 +396,16 @@ async function halte() {
   const fresh = !C.G.haltes[MAP.id]; C.G.haltes[MAP.id] = [P.x, P.y];
   await runNamed('halte');
   if (fresh && Object.keys(C.G.haltes).length > 1) await say(['Cette halte est maintenant un point de voyage.']);
-  // voyage rapide entre les haltes activées
+  // menu de la halte : réserve et voyage rapide entre les haltes activées
   const autres = Object.keys(C.G.haltes).filter(k => k !== MAP.id && C.D.monde.cartes[k]);
-  if (autres.length) {
-    const i = await SH.choice('Voyager vers une autre halte ?', ['Rester ici', ...autres.map(k => C.D.monde.cartes[k].nom)]);
-    if (i > 0) { const k = autres[i - 1], [x, y] = C.G.haltes[k]; C.G.halte = { carte: k, x, y }; await enterMap(k, x, y + 1 < C.D.monde.cartes[k].h ? y : y, 'down'); return; }
-  }
-  if (C.G.reserve.length || C.G.equipe.length > 1) await hooks.openReserve();
+  const opts = [['Repartir', null]];
+  if (C.G.reserve.length || C.G.equipe.length > 1) opts.push(['Gérer la réserve', 'reserve']);
+  for (const k of autres) opts.push(['Voyager : ' + C.D.monde.cartes[k].nom, k]);
+  if (opts.length === 1) return;
+  const i = await SH.choice('Que fais-tu à la halte ?', opts.map(o => o[0]));
+  const v = opts[i]?.[1];
+  if (v === 'reserve') await hooks.openReserve(true);
+  else if (v) { const [x, y] = C.G.haltes[v]; C.G.halte = { carte: v, x, y }; await enterMap(v, x, y, 'down'); }
 }
 
 // ------------------------------------------------------------------ dresseurs et rencontres
