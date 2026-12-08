@@ -280,7 +280,7 @@ def verifier_script(nom, etapes):
             err(f"script {nom} : dresseur inconnu {e[1]}")
         elif op == "boutique" and e[1] not in monde["boutiques"]:
             err(f"script {nom} : boutique inconnue {e[1]}")
-        elif op in ("quete", "quete_finie") and e[1] not in monde["quetes"] and len(e) < 3 and e[1] != "q_ilse":
+        elif op in ("quete", "quete_finie") and e[1] not in monde["quetes"]:
             err(f"script {nom} : quête inconnue {e[1]}")
         elif op not in ("dit", "narre", "si", "choix", "drapeau", "rep", "donne", "eclats", "combat",
                         "starter", "soin", "boutique", "quete", "quete_finie", "fin_jalon"):

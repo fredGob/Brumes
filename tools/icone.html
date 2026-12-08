@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><meta charset="utf-8"><style>html,body{margin:0;background:#1c1d24}
+#i{width:512px;height:512px;background:radial-gradient(circle at 50% 42%,#4a4f5c,#1c1d24 68%);display:grid;place-items:center;position:relative;overflow:hidden}
+#i::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 14% at 30% 78%,rgba(230,230,240,.28),transparent),radial-gradient(ellipse 50% 12% at 72% 70%,rgba(230,230,240,.22),transparent)}
+#i img{width:78%;height:78%;margin-top:4%}</style><div id="i"></div>
+<script type="module">import { echoImg } from '../js/ui/art.js';const D=await (await fetch('../data/jeu.json')).json();document.getElementById('i').innerHTML=echoImg(D,'lanterneau');document.title='ok';</script></html>

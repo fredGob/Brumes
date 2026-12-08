@@ -88,6 +88,7 @@
     "comptoir": {"faction": "halcyon", "objets": ["lanterne", "baume", "remede", "lanterne_argent"]}
   },
   "quetes": {
+    "q_ilse": "Trouver Ilse Varan au bureau d'Halcyon, au nord-ouest du Gué-des-Saules.",
     "q_sceau1": "Rejoindre le premier Sceau, au Moulin-aux-Brumes, et le briser pour Halcyon.",
     "q_retour": "Retourner voir Ilse Varan au Gué-des-Saules.",
     "q_hersende": "Hersende cache quelque chose dans sa grange."
@@ -98,7 +99,7 @@
       ["narre", "Personne n'en sort. Presque personne n'y entre."],
       ["narre", "La Compagnie Halcyon t'a engagé comme arpenteur : cartographier la vallée et briser les huit Sceaux qui retiennent la brume."],
       ["narre", "Le passeur vient de te déposer au Gué-des-Saules. Ilse Varan, la contremaîtresse, t'attend au bureau, au nord-ouest du village."],
-      ["quete", "q_ilse", "Trouver Ilse Varan au bureau d'Halcyon."]
+      ["quete", "q_ilse"]
     ],
     "passeur": [
       ["si", "flag:sceau1", [["dit", "Le passeur", "La brume a reculé sur le fleuve, ce matin. Pour la première fois depuis que je fais ce métier."], ["dit", "Le passeur", "Je ne sais pas si je dois m'en réjouir."]],

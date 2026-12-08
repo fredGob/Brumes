@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Galerie des Échos</title>
+<style>body{background:#2a2a33;color:#ddd;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:8px;padding:8px}
+.c{width:150px;text-align:center;background:#3a3a44;border-radius:10px;padding:4px}.c img{width:140px;height:140px}
+.ticon{display:inline-grid;place-items:center;border-radius:6px}.ticon svg{width:70%;height:70%}</style>
+<div id="g"></div>
+<script type="module">
+import { echoImg, typeIcon } from '../js/ui/art.js';
+const D = await (await fetch('../data/jeu.json')).json();
+document.body.innerHTML = D.ordre.map(sp => `<div class="c">${echoImg(D, sp)}<br>${D.echos[sp].nom} ${D.echos[sp].types.map(t=>typeIcon(D,t,18)).join('')}</div>`).join('')
+ + `<div class="c">${echoImg(D,'mechelot','',true)}<br>irisé</div><div class="c">${echoImg(D,'gouttelin','ko')}<br>K.O.</div>`
+ + '<div class="c" style="width:330px">' + Object.keys(D.types).map(t=>typeIcon(D,t,28)).join(' ') + '</div>';
+</script></html>

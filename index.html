@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1d24">
+<meta name="description" content="Brumes : un RPG de capture et de combat au tour par tour, dans une vallée coupée du monde.">
+<title>Brumes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div id="world">
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="hbar">
+        <button class="hbtn" id="bSac" aria-label="Sac"><svg viewBox="0 0 24 24"><path d="M7 8V6a5 5 0 0 1 10 0v2h2l1 13H4L5 8zm2 0h6V6a3 3 0 0 0-6 0z"/></svg></button>
+        <button class="hbtn" id="bEquipe" aria-label="Équipe"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.5"/><circle cx="16" cy="9" r="3.5"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6zM12 20c0-3 1-5 4-6 3 0 6 2 6 6z"/></svg></button>
+        <button class="hbtn" id="bJournal" aria-label="Journal"><svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zm3 4v2h8V7zm0 4v2h8v-2z"/></svg></button>
+      </div>
+      <div class="hinfo" id="hinfo"></div>
+    </div>
+    <div class="zone" id="zone"></div>
+    <div class="dlg" id="dlg"><div class="who" id="dlgWho"></div><div id="dlgTxt"></div><span class="more">▼</span></div>
+  </div>
+  <div class="controls" id="controls">
+    <div class="hint" id="hint">Touche l'écran pour marcher.<br><b>A</b> pour parler ou examiner.</div>
+    <button class="abtn" id="bA" aria-label="Action">A</button>
+  </div>
+
+  <div class="full on" id="title">
+    <div class="tmist"></div>
+    <h1 class="logo">Brumes</h1>
+    <p class="tag">La vallée d'Orvanne</p>
+    <div id="titleBtns" class="tbtns"></div>
+    <p class="ver" id="ver"></p>
+  </div>
+
+  <div class="full" id="battle">
+    <div class="field" id="field">
+      <div class="banner" id="banner"></div>
+      <div class="hp enemy" id="hpE"></div>
+      <div class="mon enemy"><div class="plat"></div><div class="spr" id="sprE"></div></div>
+      <div class="hp me" id="hpM"></div>
+      <div class="mon me"><div class="plat"></div><div class="spr" id="sprM"></div></div>
+    </div>
+    <div class="bbox">
+      <div class="btxt" id="btxt"></div>
+      <div class="bact" id="bact"></div>
+    </div>
+  </div>
+
+  <div class="ov" id="ov"><div class="panel" id="panel"></div></div>
+  <div class="ov top" id="ov2"><div class="panel" id="panel2"></div></div>
+  <div id="flash"></div>
+  <div id="toast"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
