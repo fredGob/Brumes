@@ -153,8 +153,11 @@ export function resize() {
   cv.width = VW * DPR; cv.height = VH * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); tileCache = {};
 }
 function render(now) {
+  // la caméra peut dépasser le bord de la carte pour que le joueur ne passe jamais sous le menu ou le bouton A
+  const hud = document.querySelector('.hud'), wr = $('world').getBoundingClientRect();
+  const padT = hud ? Math.max(0, hud.getBoundingClientRect().bottom - wr.top + 8) : 70, padB = 0;
   const camX = Math.max(0, Math.min(MAP.l * T - VW, P.fx * T + T / 2 - VW / 2));
-  const camY = Math.max(0, Math.min(MAP.h * T - VH, P.fy * T + T / 2 - VH / 2));
+  const camY = Math.max(-padT, Math.min(MAP.h * T - VH + padB, P.fy * T + T / 2 - VH / 2));
   CAM.x = MAP.l * T < VW ? (MAP.l * T - VW) / 2 : camX; CAM.y = MAP.h * T < VH ? (MAP.h * T - VH) / 2 : camY;
   ctx.fillStyle = '#1c2420'; ctx.fillRect(0, 0, VW, VH);
   const x0 = Math.max(0, Math.floor(CAM.x / T)), y0 = Math.max(0, Math.floor(CAM.y / T));
