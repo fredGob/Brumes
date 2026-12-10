@@ -1,0 +1,17 @@
+FFFFFFFFFFFFFFFF==FFFFFFFF
+F.....,,,,......==.....,,F
+F.KKKK....KKKK..==.KKKKK.F
+F.HHHH....HHHH..==.HHHHH.F
+F.HDHH....HHDH..==.HHDHH.F
+F..p........p...==...p...F
+F..ppppppppppppppppppp...F
+F.f.......S...pp......f..F
+F~~~~.........ppL........F
+F~~~~~..KKKK..pp..KKKK...F
+F~~~~~..HHHH..pp..HHHH...F
+F~~~~...HDHH..pp..HHDH...F
+F~~~.....p....pp....p....F
+F,,......ppppppppppppp...F
+F,,,..f.......pp.....f,,,F
+F,,,,.........pp......,,,F
+FFFFFFFFFFFFFFFF==FFFFFFFF

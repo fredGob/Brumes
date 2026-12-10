@@ -2,13 +2,18 @@
 // déplacement au toucher (chemin le plus court), PNJ, dresseurs qui repèrent le joueur, rencontres.
 import { C, $, wait, isNight, toast } from './ctx.js';
 import { drawPerson, JOUEUR } from './art.js';
-import { sfx } from '../audio.js';
-import { say, narrate, runNamed, dialogOpen, advance } from './script.js';
+import { sfx, hit, music } from '../audio.js';
+import { say, narrate, runNamed, dialogOpen, advance, hooks as SH } from './script.js';
 import { persist, healAll, updateHud, addItem, zoneLevel, levelCap } from './game.js';
 import { newEcho } from '../engine/creature.js';
 
-const WALK = new Set(['.', ',', '=', 'p', 'b', 'f', 'c', 'A', 'n']);
-const GRASS = { ',': 'herbes', 'n': 'roseaux' };
+const WALK = new Set(['.', ',', '=', 'p', 'b', 'f', 'c', 'A', 'n', 'v', 'g']);
+const GRASS = { ',': 'herbes', 'n': 'roseaux', 'v': 'vase' };
+// obstacles de terrain : un Écho du bon type dans l'équipe suffit (spec : « Obstacles de terrain »)
+const OBST = { '~': 'maree', 'W': null, 'R': 'roche', 'Y': 'braise' };
+export function teamHasType(t) { return !!C.G && C.G.equipe.some(m => m.hp > 0 && C.D.echos[m.sp].types.includes(t)); }
+export function sceauHere(id = MAP?.id) { return C.D.monde.sceaux[id] || null; }
+export function sceauBroken(id = MAP?.id) { const s = sceauHere(id); return !!(s && C.G.flags[s.drapeau]); }
 const cv = $('cv'), ctx = cv.getContext('2d');
 let T = 40, VW = 0, VH = 0, DPR = 1, tileCache = {};
 let MAP = null;
@@ -25,8 +30,13 @@ function npcsHere() { return C.D.monde.pnj.filter(n => n.carte === MAP.id); }
 function itemsHere() { return C.D.monde.objets_sol.filter(o => o.carte === MAP.id && !C.G.sol[o.id]); }
 function npcAt(x, y) { return npcsHere().find(n => n.x === x && n.y === y); }
 function itemAt(x, y) { return itemsHere().find(o => o.x === x && o.y === y); }
-function tileAt(x, y) { if (x < 0 || y < 0 || x >= MAP.l || y >= MAP.h) return null; return MAP.tuiles[y][x]; }
-function walkable(x, y) { const t = tileAt(x, y); return !!t && WALK.has(t) && !npcAt(x, y) && !itemAt(x, y); }
+function tileAt(x, y) {
+  if (x < 0 || y < 0 || x >= MAP.l || y >= MAP.h) return null;
+  const t = MAP.tuiles[y][x];
+  return (t === 'R' || t === 'Y') && C.G?.ouvert?.[MAP.id + ':' + x + ',' + y] ? '.' : t;
+}
+function passable(t) { return WALK.has(t) || (t === '~' && teamHasType('maree')); }
+function walkable(x, y) { const t = tileAt(x, y); return !!t && passable(t) && !npcAt(x, y) && !itemAt(x, y); }
 
 // ------------------------------------------------------------------ tuiles
 function rnd(x, y, k) { const s = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); }
@@ -95,13 +105,30 @@ function drawTile(c, ch, x, y, s) {
     case 'M': c.fillStyle = '#6e665e'; c.fillRect(0, 0, s, s); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = s * 0.03;
       for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(0, s * i / 3); c.lineTo(s, s * i / 3); c.stroke(); } break;
     case 'W': drawTile(c, '~', x, y, s); break;
+    case 'v': c.fillStyle = '#3e4a3a'; c.fillRect(0, 0, s, s); c.fillStyle = 'rgba(90,110,70,.5)';
+      for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(rnd(x, y, i) * s, rnd(x, y, i + 4) * s, s * 0.14, s * 0.06, 0, 0, 7); c.fill(); }
+      c.strokeStyle = '#6a7a48'; c.lineWidth = s * 0.05; for (let i = 0; i < 3; i++) { const bx = s * (0.2 + i * 0.3); c.beginPath(); c.moveTo(bx, s * 0.9); c.lineTo(bx + s * 0.05, s * (0.35 + rnd(x, y, i + 9) * 0.2)); c.stroke(); } break;
+    case 'g': c.fillStyle = '#7c7468'; c.fillRect(0, 0, s, s); c.fillStyle = 'rgba(40,36,30,.25)';
+      for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(rnd(x, y, i) * s, rnd(x, y, i + 6) * s, s * (0.03 + rnd(x, y, i + 12) * 0.04), 0, 7); c.fill(); } break;
+    case 'Z': c.fillStyle = '#5e5850'; c.fillRect(0, 0, s, s); c.strokeStyle = 'rgba(20,18,16,.45)'; c.lineWidth = s * 0.04;
+      c.beginPath(); c.moveTo(0, s * 0.35); c.lineTo(s * 0.4, s * 0.28); c.lineTo(s, s * 0.4); c.moveTo(0, s * 0.75); c.lineTo(s * 0.6, s * 0.7); c.lineTo(s, s * 0.8); c.moveTo(s * 0.4, s * 0.28); c.lineTo(s * 0.45, s * 0.7); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(0, 0, s, s * 0.1); break;
+    case 'F': grass(c, x, y, s, '#34402f'); c.fillStyle = '#2a2018'; c.fillRect(s * 0.44, s * 0.55, s * 0.12, s * 0.4);
+      c.fillStyle = '#1c2820'; c.beginPath(); c.moveTo(s * 0.5, s * 0.02); c.lineTo(s * 0.92, s * 0.66); c.lineTo(s * 0.08, s * 0.66); c.fill();
+      c.fillStyle = '#26342a'; c.beginPath(); c.moveTo(s * 0.5, s * 0.12); c.lineTo(s * 0.76, s * 0.5); c.lineTo(s * 0.24, s * 0.5); c.fill(); break;
+    case 'U': c.fillStyle = '#5a5a56'; c.fillRect(0, 0, s, s); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = s * 0.03;
+      for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(0, s * i / 3); c.lineTo(s, s * i / 3); c.stroke(); c.beginPath(); c.moveTo(s * ((i % 2) * 0.5 + 0.25), s * i / 3); c.lineTo(s * ((i % 2) * 0.5 + 0.25), s * (i + 1) / 3); c.stroke(); }
+      c.fillStyle = 'rgba(90,120,70,.45)'; c.fillRect(0, s * 0.8, s, s * 0.2); c.fillRect(rnd(x, y, 1) * s * 0.7, 0, s * 0.18, s * 0.5); break;
+    case 'Y': grass(c, x, y, s); c.strokeStyle = '#4a3428'; c.lineWidth = s * 0.06; c.lineCap = 'round';
+      for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(s * rnd(x, y, i), s * 0.95); c.bezierCurveTo(s * rnd(x, y, i + 3), s * 0.2, s * rnd(x, y, i + 6), s * 0.6, s * rnd(x, y, i + 9), s * 0.05); c.stroke(); }
+      c.fillStyle = '#7a2a3a'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(rnd(x, y, i + 20) * s, rnd(x, y, i + 24) * s, s * 0.04, 0, 7); c.fill(); } break;
     default: grass(c, x, y, s);
   }
 }
 function tileImg(x, y) {
   const k = x + ',' + y; if (tileCache[k]) return tileCache[k];
   const c = document.createElement('canvas'), s = Math.ceil(T * DPR); c.width = c.height = s;
-  drawTile(c.getContext('2d'), MAP.tuiles[y][x], x, y, s);
+  drawTile(c.getContext('2d'), tileAt(x, y), x, y, s);
   return (tileCache[k] = c);
 }
 
@@ -120,8 +147,8 @@ function makeMist() {
   return c;
 }
 function mistAlpha() {
-  const a = { village: 0.16, prairie: 0.22, brume: 0.42 }[MAP.ambiance] ?? 0.2;
-  return (MAP.id === 'moulin' && C.G.flags.sceau1) ? 0.1 : a;
+  const a = { village: 0.16, prairie: 0.22, brume: 0.42, carriere: 0.18, foret: 0.5, marais: 0.46 }[MAP.ambiance] ?? 0.2;
+  return sceauBroken() ? 0.1 : a;
 }
 let darkCv = null;
 function drawLight(now) {
@@ -141,7 +168,7 @@ function drawLight(now) {
     const t = MAP.tuiles[y][x];
     if (t === 'L') light(x * T - CAM.x + T / 2, y * T - CAM.y + T * 0.3, T * (2.4 + Math.sin(now / 400) * 0.1), 0.9);
     if (t === 'H' && (x + y) % 2 === 0) light(x * T - CAM.x + T / 2, y * T - CAM.y + T / 2, T * 1.1, 0.5);
-    if (t === 'O' && !C.G.flags.sceau1) light(x * T - CAM.x + T / 2, y * T - CAM.y + T / 2, T * 2, 0.7);
+    if (t === 'O' && !sceauBroken()) light(x * T - CAM.x + T / 2, y * T - CAM.y + T / 2, T * 2, 0.7);
   }
   ctx.drawImage(darkCv, 0, 0, VW, VH);
 }
@@ -169,14 +196,14 @@ function render(now) {
     if (t === 'O') {
       ctx.save(); ctx.translate(sx + T / 2, sy + T / 2);
       ctx.fillStyle = '#3a3a46'; ctx.beginPath(); ctx.arc(0, 0, T * 0.44, 0, 7); ctx.fill();
-      const broken = C.G.flags.sceau1;
+      const broken = sceauBroken();
       ctx.strokeStyle = broken ? '#555' : `rgba(150,190,255,${0.6 + Math.sin(now / 500) * 0.3})`; ctx.lineWidth = T * 0.05;
       ctx.beginPath(); for (let a = 0; a < 12; a += 0.2) { const r = T * 0.03 * a; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.stroke();
       if (broken) { ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.moveTo(-T * 0.3, -T * 0.3); ctx.lineTo(0, 0); ctx.lineTo(T * 0.1, T * 0.4); ctx.stroke(); }
       ctx.restore();
     }
     if (t === 'W') {
-      ctx.save(); ctx.translate(sx + T / 2, sy + T / 2); ctx.rotate(now / (C.G.flags.sceau1 ? 3000 : 900));
+      ctx.save(); ctx.translate(sx + T / 2, sy + T / 2); ctx.rotate(now / (sceauBroken() ? 3000 : 900));
       ctx.strokeStyle = '#4a3a2a'; ctx.lineWidth = T * 0.1; ctx.beginPath(); ctx.arc(0, 0, T * 0.42, 0, 7); ctx.stroke();
       for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(T * 0.45, 0); ctx.stroke(); }
       ctx.restore();
@@ -249,9 +276,11 @@ export function showZone(t) { const z = $('zone'); z.textContent = t; z.classLis
 
 async function arrived() {
   C.G.x = P.x; C.G.y = P.y; C.G.dir = P.dir;
-  // sorties nord et sud
+  // sorties sur les quatre bords
   if (P.y === 0 && MAP.nord) return exitTo('nord');
   if (P.y === MAP.h - 1 && MAP.sud) return exitTo('sud');
+  if (P.x === 0 && MAP.ouest) return exitTo('ouest');
+  if (P.x === MAP.l - 1 && MAP.est) return exitTo('est');
   if (await checkSight()) return;
   const t = tileAt(P.x, P.y);
   if (GRASS[t] && C.G.equipe.some(m => m.hp > 0) && C.rng.chance(0.1)) {
@@ -264,16 +293,18 @@ async function exitTo(dir) {
   if (ex.requiert && !C.G.flags[ex.requiert]) {
     C.busy = true; path = []; held = null;
     await say(ex.refus || ['Tu ne peux pas aller par là pour le moment.']);
-    const back = dir === 'nord' ? 1 : -1; placePlayer(P.x, P.y + back, dir === 'nord' ? 'down' : 'up'); C.G.y = P.y;
+    const [bx, by, bd] = { nord: [0, 1, 'down'], sud: [0, -1, 'up'], ouest: [1, 0, 'right'], est: [-1, 0, 'left'] }[dir];
+    placePlayer(P.x + bx, P.y + by, bd); C.G.x = P.x; C.G.y = P.y;
     C.busy = false; return;
   }
   const to = C.D.monde.cartes[ex.vers];
-  const ny = dir === 'nord' ? to.h - 2 : 1;
-  await enterMap(ex.vers, P.x, ny, dir === 'nord' ? 'up' : 'down');
+  const [nx, ny, nd] = ex.pos ? [ex.pos[0], ex.pos[1], ex.dir || 'down']
+    : { nord: [P.x, to.h - 2, 'up'], sud: [P.x, 1, 'down'], ouest: [to.l - 2, P.y, 'left'], est: [1, P.y, 'right'] }[dir];
+  await enterMap(ex.vers, nx, ny, nd);
 }
 export async function enterMap(id, x, y, dir) {
   $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
-  setMap(id); placePlayer(x, y, dir);
+  setMap(id); placePlayer(x, y, dir); music.play(MAP.musique || 'vallee');
   C.G.carte = id; C.G.x = x; C.G.y = y; C.G.dir = dir;
   if (lastZone !== id) { lastZone = id; showZone(MAP.nom); }
   persist(true);
@@ -349,13 +380,32 @@ async function interact() {
     if (t === 'L') { await halte(); return; }
     if (t === 'O') { const s = C.D.monde.sceaux[MAP.id]; if (s) await runNamed(s.script); return; }
     if (t === '~' || t === 'W') { await say(['L\'eau est froide et trouble. Un Écho Marée pourrait peut-être la traverser.']); return; }
-    if (t === 'R') { await say(['Un rocher fendu. Un Écho Roche pourrait le briser.']); return; }
+    if (t === 'R' || t === 'Y') await obstacle(fx, fy, t);
   } finally { C.busy = false; persist(); updateHud(); }
+}
+async function obstacle(x, y, t) {
+  const need = OBST[t], m = C.G.equipe.find(e => e.hp > 0 && C.D.echos[e.sp].types.includes(need));
+  if (!m) { await say([t === 'R' ? 'Un rocher fendu barre le passage. Un Écho Roche pourrait le briser.' : 'Des ronces épaisses barrent le passage. Un Écho Braise pourrait les brûler.']); return; }
+  const nom = C.D.echos[m.sp].nom;
+  C.G.ouvert = C.G.ouvert || {}; C.G.ouvert[MAP.id + ':' + x + ',' + y] = 1; tileCache = {};
+  hit(true); await say([t === 'R' ? `${nom} fracasse le rocher.` : `${nom} brûle les ronces. Le passage est libre.`]);
 }
 async function halte() {
   C.G.halte = { carte: MAP.id, x: P.x, y: P.y };
+  C.G.haltes = C.G.haltes || {};
+  const fresh = !C.G.haltes[MAP.id]; C.G.haltes[MAP.id] = [P.x, P.y];
   await runNamed('halte');
-  if (C.G.reserve.length || C.G.equipe.length > 1) await hooks.openReserve();
+  if (fresh && Object.keys(C.G.haltes).length > 1) await say(['Cette halte est maintenant un point de voyage.']);
+  // menu de la halte : réserve et voyage rapide entre les haltes activées
+  const autres = Object.keys(C.G.haltes).filter(k => k !== MAP.id && C.D.monde.cartes[k]);
+  const opts = [['Repartir', null]];
+  if (C.G.reserve.length || C.G.equipe.length > 1) opts.push(['Gérer la réserve', 'reserve']);
+  for (const k of autres) opts.push(['Voyager : ' + C.D.monde.cartes[k].nom, k]);
+  if (opts.length === 1) return;
+  const i = await SH.choice('Que fais-tu à la halte ?', opts.map(o => o[0]));
+  const v = opts[i]?.[1];
+  if (v === 'reserve') await hooks.openReserve(true);
+  else if (v) { const [x, y] = C.G.haltes[v]; C.G.halte = { carte: v, x, y }; await enterMap(v, x, y, 'down'); }
 }
 
 // ------------------------------------------------------------------ dresseurs et rencontres
@@ -389,7 +439,7 @@ async function wildEncounter(z) {
   const sp = C.rng.weighted(table);
   const lvl = C.rng.int(z.niveaux[0], z.niveaux[1]);
   C.busy = true;
-  try { await hooks.battle({ kind: 'wild', foe: [newEcho(C.D, sp, lvl, C.rng)], ambiance: MAP.ambiance }); }
+  try { await hooks.battle({ kind: 'wild', foe: [newEcho(C.D, sp, lvl, C.rng)], ambiance: MAP.ambiance, meteo: MAP.meteo }); }
   finally { C.busy = false; }
 }
 

@@ -2,12 +2,12 @@
 // avec les règles de Brumes. Le moteur (engine/battle.js) produit des événements que cet écran anime.
 import { C, $, wait, speedMs, tap, isNight, esc } from './ctx.js';
 import { echoImg, typeIcon } from './art.js';
-import { sfx, cry, hit, buzz } from '../audio.js';
+import { sfx, cry, hit, buzz, music } from '../audio.js';
 import { createBattle, resolveTurn, forcedSwitch, active, legalMoves, canSwitchTo, captureChance, predictedOrder, MOI, ADV, label } from '../engine/battle.js';
 import { maxHp, typeEff, calcStats, xpNeed, evolutionReady } from '../engine/creature.js';
 import { persist, updateHud, addEcho, useItem, itemCount, levelCap, zoneLevel, hpColor } from './game.js';
 import { echoSheet, learnPrompt, evolveScene, closeAll } from './menus.js';
-import { blackout } from './world.js';
+import { blackout, currentMap } from './world.js';
 import { say } from './script.js';
 
 const STATUT = { brn: ['BRÛ', '#e0874a'], psn: ['PSN', '#b07ad0'], tox: ['PSN+', '#c060d0'], par: ['PAR', '#e0c040'], frz: ['GEL', '#8ad0e0'], slp: ['SOM', '#a0a0b0'] };
@@ -246,11 +246,12 @@ export async function startBattle(opt) {
   const D = C.D;
   C.busy = true;
   closeAll();
+  music.play(opt.boss ? 'gardien' : 'combat');
   $('toast').classList.remove('on');
   $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go'); sfx.encounter();
   await wait(550);
   if (!C.G.equipe.some(m => m.hp > 0)) { C.busy = false; return 'lose'; }
-  B = createBattle({ D, kind: opt.kind, rng: C.rng, player: { team: C.G.equipe }, foe: { team: opt.foe, nom: opt.nom, ia: opt.ia, objets: opt.objets }, zoneLevel: zoneLevel(), cap: levelCap(), eclats: opt.eclats || 0, meteo: opt.meteo });
+  B = createBattle({ D, kind: opt.kind, rng: C.rng, player: { team: C.G.equipe }, foe: { team: opt.foe, nom: opt.nom, ia: opt.ia, objets: opt.objets }, zoneLevel: zoneLevel(), cap: levelCap(), eclats: opt.eclats || 0, meteo: opt.meteo, noItems: !!opt.noItems });
   known = new Set(Object.keys(C.G.vus));
   log = [];
   const bt = $('battle');
@@ -287,6 +288,7 @@ export async function startBattle(opt) {
     await bsay(`La Veille de ${D.echos[m.sp].nom} apaise l'équipe.`, 1100); break;
   }
   bt.classList.remove('on'); $('bact').innerHTML = '';
+  music.play(currentMap()?.musique || 'vallee');
   for (const q of B.learnQueue) { const m = C.G.equipe.find(x => x.uid === q.uid); if (m) await learnPrompt(m, q.move); }
   if (result !== 'lose') for (const m of C.G.equipe) { const to = evolutionReady(D, m); if (to) await evolveScene(m, to); }
   updateHud(); persist(true);
@@ -298,8 +300,12 @@ export async function startBattle(opt) {
 export async function trainerBattle(id) {
   const D = C.D, T = D.monde.dresseurs[id];
   const { newEcho } = await import('../engine/creature.js');
-  const team = T.equipe.map(([sp, lvl, talent]) => newEcho(D, sp, lvl, C.rng, { talent, pot: T.gardien ? [1, 1, 1, 1, 1, 1] : undefined, irise: false }));
-  const r = await startBattle({ kind: 'trainer', foe: team, nom: T.nom, ia: T.ia, objets: T.objets || [], eclats: T.eclats, ambiance: T.gardien ? 'sanctuaire' : '' });
+  // mode Éprouvant : Gardiens au potentiel maximal, un objet de plus, pas d'objet de soin pour le joueur
+  const dur = T.gardien && C.G.mode === 'eprouvant';
+  const pot = T.gardien ? (dur ? [3, 3, 3, 3, 3, 3] : [1, 1, 1, 1, 1, 1]) : undefined;
+  const team = T.equipe.map(([sp, lvl, talent]) => newEcho(D, sp, lvl, C.rng, { talent, pot, irise: false }));
+  const objets = (T.objets || []).concat(dur ? ['grand_baume'] : []);
+  const r = await startBattle({ kind: 'trainer', foe: team, nom: T.nom, ia: dur ? 'gardien' : T.ia, objets, eclats: C.G.dresseurs[id] ? 0 : T.eclats, ambiance: T.gardien ? 'sanctuaire' : (currentMap()?.ambiance || ''), meteo: T.gardien ? T.meteo : (T.meteo || currentMap()?.meteo), boss: !!T.gardien, noItems: dur });
   if (r === 'win') {
     C.G.dresseurs[id] = 1; persist(true);
     await say(T.victoire, T.nom);
