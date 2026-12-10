@@ -51,3 +51,12 @@ lumiere;Lumière douce;lueur;statut;0;;10;0;soin:50;;Regagne la moitié de ses P
 rayon;Rayon d'aube;lueur;spec;80;100;10;0;stat:adv:spa-1;20;Peut baisser la Puissance.
 neige;Poudre de neige;givre;spec;40;100;25;0;frz;10;Peut geler.
 grele;Appel de la grêle;givre;statut;0;;5;0;meteo:grele;;Fait tomber la grêle pendant 5 tours.
+lamesroc;Lames de roc;roche;phys;100;80;5;0;critique;;Des éclats tranchants jaillissent du sol. Coups critiques fréquents.
+griffeombre;Griffe d'ombre;ombre;phys;70;100;15;0;critique;;Frappe depuis l'ombre. Coups critiques fréquents.
+tenebres;Ténèbres;ombre;spec;80;100;15;0;stat:adv:res-1;20;Une vague d'obscurité. Peut baisser la Résistance.
+crocsgivre;Crocs-givre;givre;phys;65;95;15;0;frz;10;Une morsure glacée. Peut geler.
+rayongel;Rayon glacé;givre;spec;90;100;10;0;frz;10;Un rayon de froid intense. Peut geler.
+foudrecharge;Charge foudre;orage;phys;90;100;15;0;recul:25;;Fonce chargé d'électricité. Le lanceur subit un contrecoup.
+hydrocanon;Hydrocanon;maree;spec;110;80;5;0;;;Un jet d'eau d'une puissance terrible, mais imprécis.
+drainage;Drainage;seve;spec;75;100;10;0;vol:50;;Aspire la vie de l'adversaire et rend la moitié des dégâts.
+crochetvenin;Crochet venin;venin;phys;80;100;15;0;psn;30;Des crochets empoisonnés. Peut empoisonner.
