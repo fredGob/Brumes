@@ -1,0 +1,53 @@
+id;nom;type;categorie;puissance;precision;charges;priorite;effet;chance;description
+charge;Charge;brume;phys;40;100;35;0;;;Se jette sur l'adversaire.
+griffure;Griffure;brume;phys;40;100;35;0;;;Lacère avec des griffes acérées.
+vive;Vive-attaque;brume;phys;40;100;30;1;;;Frappe avant l'adversaire.
+ruade;Ruade;brume;phys;65;100;20;0;;;Un coup sec et lourd.
+belier;Bélier;brume;phys;90;85;15;0;recul:25;;Charge violente. L'attaquant subit un quart des dégâts.
+echo;Écho sonore;brume;spec;60;100;20;0;;;Une onde qui résonne dans la brume.
+grondement;Grondement;brume;statut;0;100;40;0;stat:adv:atk-1;;Baisse l'Attaque de l'adversaire.
+regard;Regard perçant;brume;statut;0;100;30;0;stat:adv:def-1;;Baisse la Défense de l'adversaire.
+affutage;Affûtage;brume;statut;0;;30;0;stat:soi:atk+1;;Monte l'Attaque.
+repli;Repli;brume;statut;0;;10;0;soin:50;;Regagne la moitié de ses PV.
+voile;Voile de brume;brume;statut;0;;5;0;meteo:brume;;Fait tomber une brume épaisse pendant 5 tours.
+flammeche;Flammèche;braise;spec;40;100;25;0;brn;10;Peut brûler.
+tison;Crocs-tisons;braise;phys;65;95;15;0;brn;10;Morsure brûlante. Peut brûler.
+lancebraise;Lance-braise;braise;spec;90;100;15;0;brn;10;Un jet de braises. Peut brûler.
+feufollet;Feu follet;braise;statut;0;85;15;0;brn;100;Brûle l'adversaire.
+canicule;Canicule;braise;statut;0;;5;0;meteo:canicule;;Une chaleur écrasante pendant 5 tours.
+chargeardente;Charge ardente;braise;phys;80;100;15;0;;;Fonce, couvert de flammes.
+jet;Jet d'eau;maree;spec;40;100;25;0;;;Un jet d'eau sous pression.
+trombe;Trombe;maree;phys;40;100;20;1;;;Frappe en premier dans un tourbillon d'eau.
+ecume;Écume;maree;spec;55;100;20;0;stat:adv:spe-1;30;Peut baisser la Vitesse.
+vague;Vague;maree;spec;80;100;10;0;;;Une vague qui submerge tout.
+pluie;Appel de pluie;maree;statut;0;;5;0;meteo:pluie;;Fait pleuvoir pendant 5 tours.
+carapace;Carapace;maree;statut;0;;20;0;stat:soi:def+1,res+1;;Monte la Défense et la Résistance.
+lianes;Fouet de lianes;seve;phys;45;100;25;0;;;Fouette avec des lianes.
+megaseve;Méga-sève;seve;spec;40;100;15;0;vol:50;;Draine la vie. Rend la moitié des dégâts.
+dodo;Poudre dodo;seve;statut;0;75;15;0;slp;100;Endort l'adversaire.
+croissance;Croissance;seve;statut;0;;20;0;stat:soi:atk+1,spa+1;;Monte l'Attaque et la Puissance.
+lame;Lame-feuille;seve;phys;70;100;15;0;critique;;Coups critiques fréquents.
+tempete;Tempête florale;seve;spec;80;100;10;0;;;Un tourbillon de pétales tranchants.
+etincelle;Étincelle;orage;spec;40;100;30;0;par;10;Peut paralyser.
+cage;Cage-éclair;orage;statut;0;90;20;0;par;100;Paralyse l'adversaire.
+fulgurance;Fulgurance;orage;phys;65;100;20;0;par;10;Peut paralyser.
+tonnerre;Coup de tonnerre;orage;spec;90;100;15;0;par;10;Peut paralyser.
+jetpierre;Jet de pierres;roche;phys;50;90;15;0;;;Lance des pierres.
+durcissement;Durcissement;roche;statut;0;;30;0;stat:soi:def+1;;Monte la Défense.
+eboulement;Éboulement;roche;phys;75;90;10;0;peur;30;Peut apeurer.
+rafale;Rafale;vent;spec;40;100;35;0;;;Un souffle tranchant.
+crualie;Cru-aile;vent;phys;60;100;35;0;;;Frappe avec les ailes.
+tornade;Tornade;vent;spec;75;95;15;0;conf;20;Peut rendre confus.
+hate;Hâte;vent;statut;0;;30;0;stat:soi:spe+2;;Monte beaucoup la Vitesse.
+dard;Dard-venin;venin;phys;35;100;35;0;psn;30;Peut empoisonner.
+toxine;Toxine;venin;statut;0;85;10;0;tox;100;Empoisonne gravement.
+acide;Acide;venin;spec;50;100;30;0;stat:adv:res-1;10;Peut baisser la Résistance.
+boue;Boue toxique;venin;spec;80;100;10;0;psn;30;Peut empoisonner.
+morsure;Morsure;ombre;phys;60;100;25;0;peur;30;Peut apeurer.
+ombreportee;Ombre portée;ombre;phys;40;100;30;1;;;Frappe en premier depuis l'ombre.
+hantise;Hantise;ombre;spec;70;100;15;0;stat:adv:res-1;20;Peut baisser la Résistance.
+eclat;Éclat;lueur;spec;40;100;30;0;;;Un éclat de lumière vive.
+lumiere;Lumière douce;lueur;statut;0;;10;0;soin:50;;Regagne la moitié de ses PV.
+rayon;Rayon d'aube;lueur;spec;80;100;10;0;stat:adv:spa-1;20;Peut baisser la Puissance.
+neige;Poudre de neige;givre;spec;40;100;25;0;frz;10;Peut geler.
+grele;Appel de la grêle;givre;statut;0;;5;0;meteo:grele;;Fait tomber la grêle pendant 5 tours.

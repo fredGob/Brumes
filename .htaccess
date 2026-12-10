@@ -1,0 +1,17 @@
+# Brumes : configuration Apache pour Hostinger
+# Le service worker ne doit jamais être mis en cache, sinon les mises à jour n'arrivent pas.
+<Files "sw.js">
+  Header set Cache-Control "no-cache, no-store, must-revalidate"
+</Files>
+<FilesMatch "\.(webmanifest|json|js|css|html)$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
+<FilesMatch "\.(png|svg|ogg|opus|webp)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+AddType application/manifest+json .webmanifest
+AddType text/javascript .js .mjs
+# Forcer le HTTPS (le mode hors ligne l'exige)
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

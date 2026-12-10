@@ -1,0 +1,12 @@
+id;nom;couleur;tres_efficace;peu_efficace;sans_effet
+braise;Braise;#e0673a;seve,givre;maree,roche,braise;
+maree;Marée;#3d8fd1;braise,roche;seve,maree;
+seve;Sève;#5fa84f;maree,roche;braise,vent,venin,seve;
+orage;Orage;#e3b72b;maree,vent;seve,orage;roche
+givre;Givre;#7fcfe0;seve,vent;braise,maree,givre;
+roche;Roche;#a08260;braise,orage,givre,venin;seve;
+vent;Vent;#8fb8a8;seve,venin;orage,roche;
+venin;Venin;#9b5fb5;seve,lueur;roche,venin,ombre;
+ombre;Ombre;#5a4f7a;lueur,ombre;venin;brume
+lueur;Lueur;#e8d27a;ombre,venin;lueur,braise;
+brume;Brume;#9a9aa6;;roche;ombre

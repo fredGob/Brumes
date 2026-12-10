@@ -1,0 +1,15 @@
+id;nom;description
+tison;Tison;Brûle parfois l'adversaire qui le frappe au contact.
+acharne;Acharné;+30 % aux attaques de son type sous 1/3 des PV.
+surtension;Surtension;+30 % aux attaques Orage sous 1/3 des PV.
+houle;Houle;+1 Vitesse sous la pluie.
+racines;Racines;Regagne 1/16 des PV par tour.
+veille;Veille;Soigne 1/8 des PV de l'équipe en fin de combat.
+corrosion;Corrosion;Ses poisons touchent aussi les types Venin.
+cuirasse;Cuirasse;Insensible aux coups critiques.
+vigilance;Vigilance;Ne peut pas s'endormir.
+intimidation;Intimidation;Baisse l'Attaque adverse d'un cran à son entrée.
+fuyard;Fuyard;Réussit toujours à fuir un Écho sauvage.
+epines;Épines;Qui le frappe au contact perd 1/8 de ses PV.
+ecorce;Écorce;Les attaques très efficaces lui font 25 % de dégâts en moins.
+nebrume;Né de la brume;Agit plus vite et vise juste dans la brume épaisse.
