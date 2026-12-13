@@ -70,7 +70,7 @@ export function importCode(txt) {
 
 const SET = 'brumes-reglages';
 export function loadSettings() {
-  const def = { son: true, vibration: true, vitesse: 1, texteInstant: false, taille: 1 };
+  const def = { son: true, musique: true, vibration: true, vitesse: 1, texteInstant: false, taille: 1 };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(SET)) || {}); } catch (e) { return def; }
 }
 export function storeSettings(s) { try { localStorage.setItem(SET, JSON.stringify(s)); } catch (e) { /* rien */ } }

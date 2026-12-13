@@ -1,0 +1,5 @@
+Musiques enregistrées (Ogg Opus, environ 64 kbit/s, en boucle).
+Pour en brancher une : déposer le fichier ici (ex. audio/foret.ogg) puis déclarer
+"musiques": {"foret": "audio/foret.ogg"} dans data-src/monde.json et relancer tools/build_data.py.
+Thèmes reconnus : vallee, carriere, foret, combat, gardien.
+Tant qu'un thème n'a pas de fichier, le jeu joue sa version générée.

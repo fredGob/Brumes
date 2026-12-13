@@ -39,7 +39,7 @@ async function fight(pref = 'move', maxTurns = 40) {
     if (!st.on) { await settle(); return; }
     if (st.sw) { await p.locator('#bact .swc:not([disabled])').first().click(); }
     else if (pref === 'capture' && st.sb.some(t => t.startsWith('Lanterne'))) { await p.locator('#bact .sb', { hasText: 'Lanterne' }).click(); await sleep(250); const l = p.locator('#bact .sb', { hasText: 'Lanterne' }); if (await l.count()) await l.first().click(); }
-    else if (st.moves) { const sup = p.locator('#bact .mvb:not([disabled]):has(.eff.x2)'); if (await sup.count()) await sup.first().click(); else await p.locator('#bact .mvb:not([disabled])').last().click(); }
+    else if (st.moves) { const sup = p.locator('#bact .mvb:not([disabled]):has(.eff.x2)'); if (await sup.count()) await sup.first().click(); else { const att = p.locator('#bact .mvb:not([disabled])').filter({ hasNotText: 'Statut' }); if (await att.count()) await att.last().click(); else await p.locator('#bact .mvb:not([disabled])').last().click(); } }
     else { await p.dispatchEvent('#battle', 'pointerdown'); }
     await sleep(120);
     // panneaux d'après-combat (apprentissage, évolution)
@@ -129,12 +129,63 @@ await p.click('#panel2 [data-i="0"]'); await sleep(300); await clearDialogs();
 ok(await p.evaluate(() => !!window.__brumes.C.G.flags.sceau1), 'premier Sceau brisé');
 await p.screenshot({ path: SHOTS + '/e2e-11-sceau.png' });
 
-// retour chez Claire : prime et fin du jalon
+// retour chez Claire : prime et deuxième Sceau
 await p.evaluate(() => window.__brumes.W.enterMap('gue', 5, 6, 'up')); await sleep(500);
+await pressA(); await clearDialogs(); await settle();
+ok(await p.evaluate(() => { const G = window.__brumes.C.G; return !!G.flags.prime1 && G.rep.halcyon >= 1 && G.quetes.q_sceau2 === 'active'; }), 'prime reçue, quête du deuxième Sceau active');
+
+// ---------------------------------------------------------------- jalon 2
+const walk = async (key, n = 1) => { for (let i = 0; i < n; i++) { await p.keyboard.down(key); await sleep(230); await p.keyboard.up(key); await sleep(120); } await sleep(300); await clearDialogs(); };
+const carte = () => p.evaluate(() => window.__brumes.C.G.carte);
+await tele(20, 6, 'right'); await walk('ArrowRight');
+ok(await carte() === 'chemin', 'sortie est de Saint-Rémy vers le Chemin des Carrières');
+await tele(28, 6, 'right'); await walk('ArrowRight');
+ok(await carte() === 'chemin', 'route du marais fermée avant le deuxième Sceau');
+// obstacle : un Écho Roche brise le rocher fendu
+await p.evaluate(() => import('./js/engine/creature.js').then(({ newEcho }) => { const { C } = window.__brumes; C.G.equipe.push(newEcho(C.D, 'caillouche', 15, C.rng)); }));
+await tele(24, 8, 'down'); await pressA(); await clearDialogs();
+ok(await p.evaluate(() => !!window.__brumes.C.G.ouvert?.['chemin:24,9']), 'le rocher fendu est brisé par un Écho Roche');
+await tele(24, 10, 'down'); await pressA(); await clearDialogs();
+ok(await p.evaluate(() => !!window.__brumes.C.G.sol.sol_niche), 'objet ramassé derrière le rocher');
+// Gardienne Hélène et deuxième Sceau
+await heal(45);
+await p.evaluate(() => window.__brumes.W.enterMap('carriere', 14, 3, 'up')); await sleep(500);
+await pressA(); await clearDialogs(6); await sleep(1500);
+await p.screenshot({ path: SHOTS + '/e2e-13-helene.png' });
+await fight(); await settle();
+ok(await p.evaluate(() => !!window.__brumes.C.G.flags.helene), 'Gardienne Hélène battue');
+await tele(13, 1, 'right'); await pressA();
+for (let i = 0; i < 8; i++) { if (await p.locator('#panel2 [data-i="0"]').count() && await p.locator('#panel2 [data-i="0"]').isVisible()) break; await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
+await p.click('#panel2 [data-i="0"]'); await sleep(300); await clearDialogs();
+ok(await p.evaluate(() => { const G = window.__brumes.C.G; return !!G.flags.sceau2 && G.quetes.q_sceau3 === 'active'; }), 'deuxième Sceau brisé, quête de l\'abbaye active');
+await p.evaluate(() => window.__brumes.W.enterMap('chemin', 28, 6, 'right')); await sleep(400);
+await walk('ArrowRight');
+ok(await carte() === 'marais', 'route du marais ouverte');
+await p.screenshot({ path: SHOTS + '/e2e-14-marais.png' });
+// nage : le Gouttelin (Marée) permet d'entrer dans l'eau
+await heal(45); await tele(7, 5, 'up'); await walk('ArrowUp');
+ok(await p.evaluate(() => window.__brumes.C.G.y <= 4 && window.__brumes.C.G.carte === 'marais'), 'un Écho Marée permet de nager');
+// Vaucelles : halte et voyage rapide
+await p.evaluate(() => window.__brumes.W.enterMap('vaucelles', 16, 9, 'up')); await sleep(500);
 await pressA();
-for (let i = 0; i < 20; i++) { const b = p.locator('#panel .btn.primary', { hasText: 'Continuer' }); if (await b.count() && await b.isVisible()) { await p.screenshot({ path: SHOTS + '/e2e-12-fin.png' }); await b.click(); break; } await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
+for (let i = 0; i < 40; i++) { const r = p.locator('#panel2 .btn', { hasText: 'Repartir' }); if (await r.count() && await r.isVisible()) { await p.screenshot({ path: SHOTS + '/e2e-15-halte.png' }); await r.click(); break; } await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
+await clearDialogs();
+ok(await p.evaluate(() => !window.__brumes.C.busy && Object.keys(window.__brumes.C.G.haltes || {}).includes('vaucelles')), 'halte de Vaucelles activée');
+await p.evaluate(() => window.__brumes.W.enterMap('foret', 18, 2, 'up')); await sleep(600);
+await p.screenshot({ path: SHOTS + '/e2e-16-foret.png' });
+// Gardienne Mathilde, troisième Sceau, fin de l'acte 1
+await heal(50);
+await p.evaluate(() => window.__brumes.W.enterMap('abbaye', 14, 3, 'up')); await sleep(500);
+await pressA(); await clearDialogs(6); await sleep(1500);
+await p.screenshot({ path: SHOTS + '/e2e-17-mathilde.png' });
+await fight(); await settle();
+ok(await p.evaluate(() => !!window.__brumes.C.G.flags.mathilde), 'Gardienne Mathilde battue');
+await tele(13, 1, 'right'); await pressA();
+for (let i = 0; i < 8; i++) { if (await p.locator('#panel2 [data-i="0"]').count() && await p.locator('#panel2 [data-i="0"]').isVisible()) break; await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
+await p.click('#panel2 [data-i="0"]'); await sleep(300);
+for (let i = 0; i < 20; i++) { const b = p.locator('#panel .btn.primary', { hasText: 'Continuer' }); if (await b.count() && await b.isVisible()) { await p.screenshot({ path: SHOTS + '/e2e-18-fin.png' }); await b.click(); break; } await p.dispatchEvent('#dlg', 'pointerdown'); await sleep(200); }
 await settle();
-ok(await p.evaluate(() => !!window.__brumes.C.G.flags.fin_jalon && window.__brumes.C.G.rep.halcyon >= 1), 'fin du jalon 1 atteinte chez Claire');
+ok(await p.evaluate(() => !!window.__brumes.C.G.flags.sceau3), 'troisième Sceau brisé, fin de l\'acte 1');
 
 ok(errors.length === 0, 'aucune erreur JavaScript' + (errors.length ? ' : ' + errors.join(' | ') : ''));
 await b.close();

@@ -22,8 +22,9 @@ STAT_FR = {"pv": "hp", "atq": "atk", "def": "def", "pui": "spa", "res": "res", "
 CATEGORIES = {"phys", "spec", "statut"}
 STATUTS = {"brn", "psn", "tox", "par", "frz", "slp"}
 METEOS = {"pluie", "canicule", "grele", "brume"}
-TUILES_MARCHABLES = set(".,=pbfcAn")
-TUILES_CONNUES = TUILES_MARCHABLES | set("T~rR#KHDLSXOMW")
+TUILES_MARCHABLES = set(".,=pbfcAnvg")
+TUILES_CONNUES = TUILES_MARCHABLES | set("T~rR#KHDLSXOMWZFUY")
+MUSIQUES = {"vallee", "foret", "carriere"}
 CORPS = {"quad", "oiseau", "boule", "golem", "serpent", "lanterne"}
 TETES = {"pointues", "rondes", "cornes", "feuilles", "antennes", "crete", "aucune"}
 QUEUES = {"flamme", "nageoire", "feuille", "eclair", "touffe", "dard", "aucune"}
@@ -211,15 +212,28 @@ for cid, c in monde["cartes"].items():
     c = dict(c)
     c["tuiles"] = lignes
     c["l"], c["h"] = w, len(lignes)
-    sorties = [d for d in ("nord", "sud") if d in c]
+    sorties = [d for d in ("nord", "sud", "est", "ouest") if d in c]
     if not sorties:
         err(f"carte {cid} : aucune sortie")
     for d in sorties:
         if c[d]["vers"] not in monde["cartes"]:
             err(f"carte {cid} : sortie {d} vers carte inconnue")
-        rang = lignes[0] if d == "nord" else lignes[-1]
-        if "=" not in rang:
+            continue
+        bord = {"nord": lignes[0], "sud": lignes[-1], "ouest": "".join(l[0] for l in lignes), "est": "".join(l[-1] for l in lignes)}[d]
+        if "=" not in bord:
             err(f"carte {cid} : sortie {d} sans chemin sur le bord")
+        # la case d'arrivée en face doit être praticable (même colonne ou même ligne)
+        if "pos" not in c[d]:
+            dest = (SRC / "maps" / monde["cartes"][c[d]["vers"]]["fichier"]).read_text(encoding="utf-8").splitlines()
+            dest = [l for l in dest if l.strip()]
+            for i, ch in enumerate(bord):
+                if ch != "=":
+                    continue
+                x, y = {"nord": (i, len(dest) - 2), "sud": (i, 1), "est": (1, i), "ouest": (len(dest[0]) - 2, i)}[d]
+                if not (0 <= y < len(dest) and 0 <= x < len(dest[0])) or dest[y][x] not in TUILES_MARCHABLES:
+                    err(f"carte {cid} : la sortie {d} (case {i}) arrive sur un obstacle dans {c[d]['vers']} ({x},{y})")
+    if c.get("musique", "vallee") not in MUSIQUES:
+        err(f"carte {cid} : musique inconnue {c.get('musique')}")
     for zone, enc in c.get("rencontres", {}).items():
         for ent in enc["table"]:
             if ent[0] not in echos:
@@ -274,7 +288,7 @@ def verifier_script(nom, etapes):
         elif op == "choix":
             for _, sous in e[2]:
                 verifier_script(nom, sous)
-        elif op == "donne" and e[1] not in objets:
+        elif op in ("donne", "prend") and e[1] not in objets:
             err(f"script {nom} : objet inconnu {e[1]}")
         elif op == "combat" and e[1] not in monde["dresseurs"]:
             err(f"script {nom} : dresseur inconnu {e[1]}")
@@ -283,12 +297,21 @@ def verifier_script(nom, etapes):
         elif op in ("quete", "quete_finie") and e[1] not in monde["quetes"]:
             err(f"script {nom} : quête inconnue {e[1]}")
         elif op not in ("dit", "narre", "si", "choix", "drapeau", "rep", "donne", "eclats", "combat",
-                        "starter", "soin", "boutique", "quete", "quete_finie", "fin_jalon"):
+                        "starter", "soin", "boutique", "quete", "quete_finie", "fin_jalon", "prend"):
             err(f"script {nom} : instruction inconnue {op}")
 
 
 for nom, s in monde["scripts"].items():
     verifier_script(nom, s)
+for cid, s in monde["sceaux"].items():
+    if cid not in cartes:
+        err(f"sceau sur une carte inconnue {cid}")
+    elif tuile(cid, s["x"], s["y"]) != "O":
+        err(f"sceau {cid} : pas de tuile O en {s['x']},{s['y']}")
+    if s["script"] not in monde["scripts"]:
+        err(f"sceau {cid} : script inconnu")
+    if "drapeau" not in s:
+        err(f"sceau {cid} : drapeau manquant")
 
 # ---------------------------------------------------------------- sortie
 if erreurs:

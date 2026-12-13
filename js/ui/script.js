@@ -29,6 +29,7 @@ function cond(c) {
   const neg = c.startsWith('!'); if (neg) c = c.slice(1);
   let v = false;
   if (c.startsWith('flag:')) v = !!C.G.flags[c.slice(5)];
+  else if (c.startsWith('objet:')) v = (C.G.sac[c.slice(6)] || 0) > 0;
   else if (c.startsWith('rep:')) { const m = c.slice(4).match(/^(\w+)(>=|<=|>|<)(-?\d+)$/); if (m) { const x = C.G.rep[m[1]] || 0, n = +m[3]; v = m[2] === '>=' ? x >= n : m[2] === '<=' ? x <= n : m[2] === '>' ? x > n : x < n; } }
   return neg ? !v : v;
 }
@@ -63,6 +64,7 @@ export async function runScript(steps) {
     else if (op === 'boutique') await hooks.shop(s[1]);
     else if (op === 'quete') { if (C.G.quetes[s[1]] !== 'done') { C.G.quetes[s[1]] = 'active'; toast('Journal : ' + (D.monde.quetes[s[1]] || s[2] || '')); } }
     else if (op === 'quete_finie') C.G.quetes[s[1]] = 'done';
+    else if (op === 'prend') { C.G.sac[s[1]] = Math.max(0, (C.G.sac[s[1]] || 0) - (s[2] || 1)); }
     else if (op === 'fin_jalon') await hooks.endMilestone();
     persist();
   }

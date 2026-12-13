@@ -1,46 +1,17 @@
 {
   "depart": {"carte": "gue", "x": 10, "y": 17, "dir": "up", "eclats": 300},
-  "plafond_niveau": [{"avant": "sceau1", "niveau": 13}],
+  "plafond_niveau": [],
+  "musiques": {},
   "cartes": {
-    "gue": {
-      "nom": "Saint-Rémy",
-      "fichier": "gue.txt",
-      "ambiance": "village",
-      "nord": {"vers": "pres", "requiert": "starter", "refus": ["Claire Morel t'attend au bureau d'Halcyon avant de partir sur la route."]},
-      "rencontres": {"herbes": {"niveaux": [3, 5], "table": [["pailleron", 50], ["piaflin", 40], ["caillouche", 10]]}},
-      "halte": [12, 9],
-      "portes": {
-        "4,4": ["Le bureau d'Halcyon. Une plaque de cuivre neuve, déjà ternie par l'humidité."],
-        "17,4": ["La maison d'Aude. Les volets sont tirés."],
-        "4,10": ["Le Comptoir. On y vend ce que la compagnie veut bien faire remonter."],
-        "17,10": ["Une maison vide. La brume a gonflé le bois de la porte."]
-      },
-      "panneaux": {"8,4": ["Saint-Rémy. Au nord : Route des Prés, puis Moulin de Vernay."]}
-    },
-    "pres": {
-      "nom": "Route des Prés",
-      "fichier": "pres.txt",
-      "ambiance": "prairie",
-      "sud": {"vers": "gue"},
-      "nord": {"vers": "moulin"},
-      "rencontres": {
-        "herbes": {"niveaux": [4, 8], "table": [["pailleron", 28], ["piaflin", 27], ["etincelot", 12], ["caillouche", 13], ["fielotte", 15], ["moussard", 5]]},
-        "roseaux": {"niveaux": [5, 8], "table": [["bourbelle", 35], ["fielotte", 25], ["piaflin", 15], ["gouttelin", 10], ["pailleron", 15]]}
-      },
-      "portes": {"14,15": ["La porte de la grange de Jeanne est fermée par une chaîne."]},
-      "panneaux": {"9,17": ["Au nord : Moulin de Vernay.", "Au sud : Saint-Rémy."]}
-    },
-    "moulin": {
-      "nom": "Moulin de Vernay",
-      "fichier": "moulin.txt",
-      "ambiance": "brume",
-      "sud": {"vers": "pres"},
-      "rencontres": {
-        "herbes": {"niveaux": [7, 11], "table": [["moussard", 22], ["etincelot", 16], ["fielotte", 14], ["piaflin", 12], ["caillouche", 14], ["meulard", 8], ["mechelot", 3], ["bourgeon", 3], ["gouttelin", 3], ["lanterneau", 12, "nuit"]]}
-      },
-      "halte": [12, 11],
-      "portes": {"7,9": ["Le moulin. La roue tourne encore, mais plus rien ne moud."]}
-    }
+    "gue": {"nom": "Saint-Rémy", "fichier": "gue.txt", "ambiance": "village", "nord": {"vers": "pres", "requiert": "starter", "refus": ["Claire Morel t'attend au bureau d'Halcyon avant de partir sur la route."]}, "rencontres": {"herbes": {"niveaux": [3, 5], "table": [["pailleron", 50], ["piaflin", 40], ["caillouche", 10]]}}, "halte": [12, 9], "portes": {"4,4": ["Le bureau d'Halcyon. Une plaque de cuivre neuve, déjà ternie par l'humidité."], "17,4": ["La maison d'Aude. Les volets sont tirés."], "4,10": ["Le Comptoir. On y vend ce que la compagnie veut bien faire remonter."], "17,10": ["Une maison vide. La brume a gonflé le bois de la porte."]}, "panneaux": {"8,4": ["Saint-Rémy. Au nord : Route des Prés, puis Moulin de Vernay.", "À l'est : Chemin des Carrières."]}, "est": {"vers": "chemin", "requiert": "prime1", "refus": ["La route des carrières part vers l'est.", "Claire Morel voudra sans doute te voir avant que tu t'éloignes."]}, "musique": "vallee"},
+    "pres": {"nom": "Route des Prés", "fichier": "pres.txt", "ambiance": "prairie", "sud": {"vers": "gue"}, "nord": {"vers": "moulin"}, "rencontres": {"herbes": {"niveaux": [4, 8], "table": [["pailleron", 28], ["piaflin", 27], ["etincelot", 12], ["caillouche", 13], ["fielotte", 15], ["moussard", 5]]}, "roseaux": {"niveaux": [5, 8], "table": [["bourbelle", 35], ["fielotte", 25], ["piaflin", 15], ["gouttelin", 10], ["pailleron", 15]]}}, "portes": {"14,15": ["La porte de la grange de Jeanne est fermée par une chaîne."]}, "panneaux": {"9,17": ["Au nord : Moulin de Vernay.", "Au sud : Saint-Rémy."]}, "musique": "vallee"},
+    "moulin": {"nom": "Moulin de Vernay", "fichier": "moulin.txt", "ambiance": "brume", "sud": {"vers": "pres"}, "rencontres": {"herbes": {"niveaux": [7, 11], "table": [["moussard", 22], ["etincelot", 16], ["fielotte", 14], ["piaflin", 12], ["caillouche", 14], ["meulard", 8], ["mechelot", 3], ["bourgeon", 3], ["gouttelin", 3], ["lanterneau", 12, "nuit"]]}}, "halte": [12, 11], "portes": {"7,9": ["Le moulin. La roue tourne encore, mais plus rien ne moud."]}, "musique": "vallee"},
+    "chemin": {"nom": "Chemin des Carrières", "fichier": "chemin.txt", "ambiance": "prairie", "musique": "vallee", "ouest": {"vers": "gue"}, "nord": {"vers": "carriere"}, "est": {"vers": "marais", "requiert": "sceau2", "refus": ["Une barrière de la compagnie ferme la route du marais.", "Une pancarte : « Passage fermé jusqu'à nouvel ordre. C. Morel »"]}, "rencontres": {"herbes": {"niveaux": [9, 13], "table": [["taupiot", 24], ["cliquet", 16], ["caillouche", 14], ["piaflin", 14], ["pailleron", 10], ["cendrille", 10], ["etincelot", 6], ["fielotte", 6], ["chauvelin", 14, "nuit"]]}}, "panneaux": {"9,4": ["Au nord : carrière de Montaigu.", "À l'ouest : Saint-Rémy. À l'est : marais de la Sauldre."]}},
+    "carriere": {"nom": "Carrière de Montaigu", "fichier": "carriere.txt", "ambiance": "carriere", "musique": "carriere", "sud": {"vers": "chemin"}, "halte": [18, 12], "rencontres": {"herbes": {"niveaux": [11, 14], "table": [["taupiot", 24], ["cliquet", 20], ["caillouche", 14], ["cendrille", 14], ["etincelot", 8], ["meulard", 6], ["chauvelin", 14, "nuit"]]}}, "portes": {"13,10": ["La cabane des carriers. On entend ronfler à l'intérieur."]}},
+    "marais": {"nom": "Marais de la Sauldre", "fichier": "marais.txt", "ambiance": "marais", "musique": "foret", "ouest": {"vers": "chemin"}, "nord": {"vers": "vaucelles"}, "rencontres": {"herbes": {"niveaux": [14, 17], "table": [["rainette", 24], ["fielotte", 14], ["bourbelle", 14], ["piaflin", 10], ["ombrin", 10], ["chauvelin", 10], ["follet", 10, "nuit"]]}, "vase": {"niveaux": [14, 18], "table": [["rainette", 24], ["vasard", 24], ["bourbelle", 14], ["nymphea", 14], ["saulnier", 10]]}, "roseaux": {"niveaux": [15, 18], "table": [["rainette", 28], ["nymphea", 24], ["saulnier", 18], ["gouttelin", 14], ["coassard", 6]]}}},
+    "vaucelles": {"nom": "Vaucelles", "fichier": "vaucelles.txt", "ambiance": "village", "musique": "foret", "sud": {"vers": "marais"}, "nord": {"vers": "foret"}, "halte": [16, 8], "portes": {"3,4": ["La maison d'Odile. La porte est entrouverte. Ça sent la cire et les herbes sèches."], "12,4": ["L'herboristerie. Des bouquets pendent à la fenêtre."], "21,4": ["Une maison louée par la compagnie. Le volet porte l'insigne d'Halcyon."], "9,11": ["La maison de Julien. Sa mère étend du linge qui ne sèche jamais."], "20,11": ["Une maison vide. L'eau a laissé une ligne sombre à mi-hauteur du mur."]}, "panneaux": {"10,7": ["Vaucelles. Au nord : la Forêt Engloutie, puis l'abbaye.", "Au sud : marais de la Sauldre."]}},
+    "foret": {"nom": "Forêt Engloutie", "fichier": "foret.txt", "ambiance": "foret", "musique": "foret", "meteo": "brume", "sud": {"vers": "vaucelles"}, "nord": {"vers": "abbaye"}, "rencontres": {"herbes": {"niveaux": [17, 21], "table": [["ombrin", 22], ["givrelle", 18], ["chauvelin", 12], ["saulnier", 10], ["vasard", 10], ["bourgeon", 8], ["embrun", 4], ["follet", 12, "nuit"]]}, "vase": {"niveaux": [18, 21], "table": [["rainette", 24], ["vasard", 24], ["nymphea", 18], ["coassard", 10], ["embrun", 6]]}}},
+    "abbaye": {"nom": "Abbaye noyée", "fichier": "abbaye.txt", "ambiance": "brume", "musique": "foret", "meteo": "brume", "sud": {"vers": "foret"}, "halte": [14, 15], "rencontres": {"herbes": {"niveaux": [18, 21], "table": [["ombrin", 30], ["givrelle", 20], ["nymphea", 20], ["follet", 20], ["embrun", 10]]}, "vase": {"niveaux": [19, 21], "table": [["follet", 30], ["ombrin", 25], ["nymphea", 25], ["embrun", 20]]}}}
   },
   "pnj": [
     {"id": "ilse", "carte": "gue", "x": 5, "y": 5, "dir": "down", "nom": "Claire Morel", "allure": {"manteau": "#2e3b4e", "peau": "#e8c8a8", "cheveux": "#2a2220", "insigne": "#c9a646"}, "script": "ilse"},
@@ -56,42 +27,77 @@
     {"id": "mila", "carte": "pres", "x": 13, "y": 4, "dir": "left", "nom": "Mila, glaneuse", "allure": {"manteau": "#7a6a3a", "peau": "#f0c8a8", "cheveux": "#2a1a10"}, "dresseur": "mila", "vue": 4},
     {"id": "ernest", "carte": "pres", "x": 3, "y": 12, "dir": "down", "nom": "Ernest, pêcheur", "allure": {"manteau": "#3a5a5a", "peau": "#d8a888", "cheveux": "#9a9088", "barbe": true}, "dresseur": "ernest", "vue": 3},
     {"id": "gaspard", "carte": "moulin", "x": 9, "y": 6, "dir": "right", "nom": "Gaspard, rôdeur", "allure": {"manteau": "#3a3a3e", "peau": "#c8a080", "cheveux": "#1a1a1a"}, "dresseur": "gaspard", "vue": 3},
-    {"id": "ondine", "carte": "moulin", "x": 14, "y": 13, "dir": "left", "nom": "Sophie, du Cercle", "allure": {"manteau": "#4a3a5e", "peau": "#f0d8c0", "cheveux": "#e0d8f0", "capuche": "#3a2e4e"}, "dresseur": "ondine", "vue": 4}
+    {"id": "ondine", "carte": "moulin", "x": 14, "y": 13, "dir": "left", "nom": "Sophie, du Cercle", "allure": {"manteau": "#4a3a5e", "peau": "#f0d8c0", "cheveux": "#e0d8f0", "capuche": "#3a2e4e"}, "dresseur": "ondine", "vue": 4},
+    {"id": "louis", "carte": "chemin", "x": 6, "y": 4, "dir": "down", "nom": "Louis, carrier", "allure": {"manteau": "#5a5048", "peau": "#d8a888", "cheveux": "#3a2a20"}, "dresseur": "louis", "vue": 2},
+    {"id": "camille", "carte": "chemin", "x": 20, "y": 8, "dir": "up", "nom": "Camille, électricienne", "allure": {"manteau": "#3a4a5a", "peau": "#f0d0b0", "cheveux": "#c87a40", "insigne": "#c9a646"}, "dresseur": "camille", "vue": 3},
+    {"id": "pauline", "carte": "chemin", "x": 26, "y": 5, "dir": "left", "nom": "Pauline, chaufournière", "allure": {"manteau": "#6a3a2a", "peau": "#e8c0a0", "cheveux": "#1a1a1a"}, "dresseur": "pauline", "vue": 4},
+    {"id": "helene", "carte": "carriere", "x": 14, "y": 2, "dir": "down", "nom": "Hélène, Gardienne", "allure": {"manteau": "#5a5048", "peau": "#d8b090", "cheveux": "#9a9088", "capuche": "#6a5a48"}, "script": "helene", "dresseur": "helene"},
+    {"id": "thierry", "carte": "carriere", "x": 17, "y": 11, "dir": "left", "nom": "Thierry, contremaître", "allure": {"manteau": "#2e3b4e", "peau": "#e0b090", "cheveux": "#5a4030", "insigne": "#c9a646"}, "script": "thierry"},
+    {"id": "paul", "carte": "carriere", "x": 5, "y": 9, "dir": "right", "nom": "Paul, vieux carrier", "allure": {"manteau": "#4a4038", "peau": "#c89a78", "cheveux": "#e0e0d8", "barbe": true}, "script": "paul"},
+    {"id": "marc", "carte": "carriere", "x": 7, "y": 6, "dir": "right", "nom": "Marc, mineur", "allure": {"manteau": "#3e3a34", "peau": "#d8a888", "cheveux": "#2a2220"}, "dresseur": "marc", "vue": 3},
+    {"id": "nadia", "carte": "carriere", "x": 22, "y": 9, "dir": "left", "nom": "Nadia, foreuse", "allure": {"manteau": "#5a3a3a", "peau": "#c08a68", "cheveux": "#1a1210"}, "dresseur": "nadia", "vue": 4},
+    {"id": "yves", "carte": "marais", "x": 14, "y": 9, "dir": "left", "nom": "Yves, pêcheur", "allure": {"manteau": "#3a5a5a", "peau": "#d8a888", "cheveux": "#7a7068"}, "dresseur": "yves", "vue": 3},
+    {"id": "ondine2", "carte": "marais", "x": 18, "y": 4, "dir": "left", "nom": "Sophie, du Cercle", "allure": {"manteau": "#4a3a5e", "peau": "#f0d8c0", "cheveux": "#e0d8f0", "capuche": "#3a2e4e"}, "dresseur": "ondine2", "vue": 3},
+    {"id": "lea", "carte": "marais", "x": 21, "y": 14, "dir": "left", "nom": "Léa, cueilleuse", "allure": {"manteau": "#5a6a3a", "peau": "#f0c8a8", "cheveux": "#8a4a2a"}, "dresseur": "lea", "vue": 2},
+    {"id": "odile", "carte": "vaucelles", "x": 5, "y": 5, "dir": "down", "nom": "Odile, doyenne", "allure": {"manteau": "#4a3a5e", "peau": "#e8c8b0", "cheveux": "#f0f0f0", "capuche": "#3a2e4e"}, "script": "odile"},
+    {"id": "yvonne", "carte": "vaucelles", "x": 12, "y": 5, "dir": "down", "nom": "Herboristerie", "allure": {"manteau": "#5a6a4a", "peau": "#e0c0a0", "cheveux": "#6a4a30"}, "script": "yvonne"},
+    {"id": "corentin2", "carte": "vaucelles", "x": 21, "y": 5, "dir": "down", "nom": "Corentin", "allure": {"manteau": "#2e3b4e", "peau": "#f0d0b0", "cheveux": "#c8a050", "insigne": "#c9a646"}, "script": "corentin2"},
+    {"id": "julien", "carte": "vaucelles", "x": 20, "y": 13, "dir": "left", "nom": "Julien", "allure": {"manteau": "#6a5a3a", "peau": "#f0c8a0", "cheveux": "#3a2a20", "petit": true}, "script": "julien"},
+    {"id": "hugo", "carte": "foret", "x": 12, "y": 8, "dir": "right", "nom": "Hugo, trappeur", "allure": {"manteau": "#3a4a3a", "peau": "#d8a888", "cheveux": "#5a3a20", "barbe": true}, "dresseur": "hugo", "vue": 3},
+    {"id": "manon", "carte": "foret", "x": 21, "y": 14, "dir": "left", "nom": "Manon, passeuse", "allure": {"manteau": "#3a4a5e", "peau": "#f0d0b0", "cheveux": "#c0a070"}, "dresseur": "manon", "vue": 3},
+    {"id": "gilles", "carte": "foret", "x": 17, "y": 3, "dir": "right", "nom": "Gilles, Veilleur", "allure": {"manteau": "#3a2e4e", "peau": "#d8b090", "cheveux": "#3a3a3a", "capuche": "#2a2440"}, "dresseur": "gilles", "vue": 2},
+    {"id": "agathe", "carte": "abbaye", "x": 20, "y": 5, "dir": "left", "nom": "Agathe, Veilleuse", "allure": {"manteau": "#3a2e4e", "peau": "#f0d8c0", "cheveux": "#8a6a4a", "capuche": "#2a2440"}, "dresseur": "agathe", "vue": 3},
+    {"id": "mathilde", "carte": "abbaye", "x": 14, "y": 2, "dir": "down", "nom": "Mathilde, Gardienne", "allure": {"manteau": "#2e2a3e", "peau": "#e8d0b8", "cheveux": "#d8d8e0", "capuche": "#4a3a5e"}, "script": "mathilde", "dresseur": "mathilde"}
   ],
   "objets_sol": [
     {"id": "sol_remede", "carte": "pres", "x": 19, "y": 3, "objet": "remede", "n": 1},
     {"id": "sol_lanternes", "carte": "pres", "x": 1, "y": 16, "objet": "lanterne", "n": 2},
     {"id": "sol_fragment", "carte": "moulin", "x": 19, "y": 7, "objet": "fragment_charge", "n": 1},
-    {"id": "sol_bandeau", "carte": "moulin", "x": 1, "y": 15, "objet": "bandeau", "n": 1}
+    {"id": "sol_bandeau", "carte": "moulin", "x": 1, "y": 15, "objet": "bandeau", "n": 1},
+    {"id": "sol_niche", "carte": "chemin", "x": 24, "y": 11, "objet": "lanterne_argent", "n": 3},
+    {"id": "sol_remede2", "carte": "chemin", "x": 3, "y": 11, "objet": "remede", "n": 1},
+    {"id": "sol_carriere", "carte": "carriere", "x": 25, "y": 6, "objet": "baume", "n": 1},
+    {"id": "sol_ile", "carte": "marais", "x": 8, "y": 9, "objet": "grand_baume", "n": 1},
+    {"id": "sol_vase", "carte": "marais", "x": 3, "y": 15, "objet": "baume", "n": 1},
+    {"id": "sol_ronces", "carte": "foret", "x": 2, "y": 13, "objet": "lanterne_aube", "n": 1},
+    {"id": "sol_grelot", "carte": "foret", "x": 24, "y": 20, "objet": "grelot", "n": 1},
+    {"id": "sol_abbaye", "carte": "abbaye", "x": 21, "y": 7, "objet": "remede", "n": 1}
   ],
   "dresseurs": {
-    "bastien": {"nom": "Bastien", "ia": "simple", "eclats": 220, "equipe": [["pailleron", 5], ["piaflin", 6]],
-      "avant": ["Encore un arpenteur. Vous mesurez tout, sauf ce que vous cassez.", "Montre-moi ce que valent tes Échos."],
-      "victoire": ["Bon. Tu sais te battre, au moins."], "apres": ["La route était plus sûre avant que la compagnie s'en mêle. Ou peut-être pas."]},
-    "mila": {"nom": "Mila", "ia": "simple", "eclats": 240, "equipe": [["caillouche", 6], ["fielotte", 7]],
-      "avant": ["Ces herbes sont à moi. Tu marches sur ma récolte."],
-      "victoire": ["Prends le chemin, alors. Mais ne touche à rien."], "apres": ["Les Fiélottes font de bons remèdes. Il faut juste survivre à la cueillette."]},
-    "ernest": {"nom": "Ernest", "ia": "tactique", "eclats": 300, "equipe": [["bourbelle", 8], ["gouttelin", 8]],
-      "avant": ["Trente ans que je pêche ici. Les poissons sont partis, les Échos sont restés.", "Voyons si tu tiens la ligne."],
-      "victoire": ["Tu as de la patience. C'est rare, chez les gens d'Halcyon."], "apres": ["Le Gardien du moulin aime l'eau et le vent. Prépare-toi en conséquence."]},
-    "gaspard": {"nom": "Gaspard", "ia": "tactique", "eclats": 360, "equipe": [["meulard", 9], ["etincelot", 10]],
-      "avant": ["Pas de témoins, pas d'histoires. Tu repars les mains vides ou tu ne repars pas."],
-      "victoire": ["Tch. Garde tes Éclats. Je reviendrai."], "apres": ["Les Affranchis payent bien pour un Écho rare. Pense-y."]},
-    "ondine": {"nom": "Sophie", "ia": "tactique", "eclats": 400, "equipe": [["lanterneau", 10], ["moussard", 10], ["fielotte", 11]],
-      "avant": ["Le Cercle t'observe, arpenteur.", "Chaque Sceau que tu touches a un prix. Sais-tu qui le paie ?"],
-      "victoire": ["Tu es fort. Ce n'est pas la même chose que d'avoir raison."], "apres": ["Demande au Gardien ce qui dort sous son Sceau. Il te répondra peut-être."]},
-    "aubin": {"nom": "Bernard", "ia": "gardien", "eclats": 1000, "objets": ["grand_baume"], "gardien": true, "equipe": [["bourrasque", 12, "intimidation"], ["bourbelle", 12], ["ressac", 13]],
-      "avant": ["Halcyon envoie enfin quelqu'un. Je pensais qu'ils viendraient avec des pioches.", "Ce Sceau retient la brume depuis trente ans. Si tu veux le briser, il faudra me passer sur le corps. Au sens figuré, j'espère."],
-      "victoire": ["Tu te bats bien. Mieux que je ne l'aurais cru.", "Le Sceau est à toi. Mais écoute-moi d'abord."], "apres": []}
+    "bastien": {"nom": "Bastien", "ia": "simple", "eclats": 220, "equipe": [["pailleron", 5], ["piaflin", 6]], "avant": ["Encore un arpenteur. Vous mesurez tout, sauf ce que vous cassez.", "Montre-moi ce que valent tes Échos."], "victoire": ["Bon. Tu sais te battre, au moins."], "apres": ["La route était plus sûre avant que la compagnie s'en mêle. Ou peut-être pas."]},
+    "mila": {"nom": "Mila", "ia": "simple", "eclats": 240, "equipe": [["caillouche", 6], ["fielotte", 7]], "avant": ["Ces herbes sont à moi. Tu marches sur ma récolte."], "victoire": ["Prends le chemin, alors. Mais ne touche à rien."], "apres": ["Les Fiélottes font de bons remèdes. Il faut juste survivre à la cueillette."]},
+    "ernest": {"nom": "Ernest", "ia": "tactique", "eclats": 300, "equipe": [["bourbelle", 8], ["gouttelin", 8]], "avant": ["Trente ans que je pêche ici. Les poissons sont partis, les Échos sont restés.", "Voyons si tu tiens la ligne."], "victoire": ["Tu as de la patience. C'est rare, chez les gens d'Halcyon."], "apres": ["Le Gardien du moulin aime l'eau et le vent. Prépare-toi en conséquence."]},
+    "gaspard": {"nom": "Gaspard", "ia": "tactique", "eclats": 360, "equipe": [["meulard", 9], ["etincelot", 10]], "avant": ["Pas de témoins, pas d'histoires. Tu repars les mains vides ou tu ne repars pas."], "victoire": ["Tch. Garde tes Éclats. Je reviendrai."], "apres": ["Les Affranchis payent bien pour un Écho rare. Pense-y."]},
+    "ondine": {"nom": "Sophie", "ia": "tactique", "eclats": 400, "equipe": [["lanterneau", 10], ["moussard", 10], ["fielotte", 11]], "avant": ["Le Cercle t'observe, arpenteur.", "Chaque Sceau que tu touches a un prix. Sais-tu qui le paie ?"], "victoire": ["Tu es fort. Ce n'est pas la même chose que d'avoir raison."], "apres": ["Demande au Gardien ce qui dort sous son Sceau. Il te répondra peut-être."]},
+    "aubin": {"nom": "Bernard", "ia": "gardien", "eclats": 1000, "objets": ["grand_baume"], "gardien": true, "equipe": [["bourrasque", 12, "intimidation"], ["bourbelle", 12], ["ressac", 13]], "avant": ["Halcyon envoie enfin quelqu'un. Je pensais qu'ils viendraient avec des pioches.", "Ce Sceau retient la brume depuis trente ans. Si tu veux le briser, il faudra me passer sur le corps. Au sens figuré, j'espère."], "victoire": ["Tu te bats bien. Mieux que je ne l'aurais cru.", "Le Sceau est à toi. Mais écoute-moi d'abord."], "apres": []},
+    "louis": {"nom": "Louis", "ia": "simple", "eclats": 380, "equipe": [["taupiot", 11], ["caillouche", 12]], "avant": ["Tu marches sur mes cailloux, arpenteur."], "victoire": ["Bon, bon. Passe."], "apres": ["Les Taupiots trouvent les filons mieux que nous. La compagnie les paie en coups de pied."]},
+    "camille": {"nom": "Camille", "ia": "tactique", "eclats": 420, "equipe": [["cliquet", 12], ["etincelot", 12]], "avant": ["Halcyon m'a fait venir pour tirer des câbles jusqu'à la carrière.", "Un petit combat entre collègues ?"], "victoire": ["Joli. Tu as l'œil pour les faiblesses."], "apres": ["Les Échos Orage ne peuvent rien contre la Roche. Hélène le sait très bien."]},
+    "pauline": {"nom": "Pauline", "ia": "tactique", "eclats": 460, "equipe": [["cendrille", 12], ["piaflin", 12], ["pailleron", 11]], "avant": ["Mes fours tournent depuis l'aube. Toi, tu tombes bien : je m'ennuyais."], "victoire": ["Tu as éteint mes braises. Ça n'arrive pas souvent."], "apres": ["Une Cendrille, c'est capricieux. Mais rien ne brûle mieux les ronces."]},
+    "marc": {"nom": "Marc", "ia": "tactique", "eclats": 520, "equipe": [["fouilleur", 14], ["cliquet", 13]], "avant": ["Personne ne descend dans la carrière sans montrer ce qu'il vaut."], "victoire": ["D'accord. Tu peux descendre."], "apres": ["Hélène est la meilleure d'entre nous. Elle taillait la pierre avant d'être Gardienne."]},
+    "nadia": {"nom": "Nadia", "ia": "tactique", "eclats": 540, "equipe": [["cendrille", 14], ["menhirol", 14]], "avant": ["La compagnie veut qu'on creuse plus vite. Moi, je veux juste qu'on me laisse tranquille."], "victoire": ["Bien joué. Va voir Hélène, si tu y tiens."], "apres": ["Thierry ne pense qu'aux rendements. Méfie-toi de ce qu'il te demande."]},
+    "helene": {"nom": "Hélène", "ia": "gardien", "eclats": 1800, "equipe": [["foudrail", 15, "surtension"], ["fouilleur", 14], ["menhirol", 15, "cuirasse"], ["cendrille", 16, "tison"]], "avant": ["Bernard m'a écrit. Il dit que tu te bats proprement.", "Moi, j'ai taillé cette pierre pendant quarante ans. Je ne la laisserai pas tomber sans résister."], "victoire": ["Tu as gagné. La pierre ne ment pas.", "Le Sceau est à toi. Je ne te retiendrai pas."], "apres": [], "gardien": true, "objets": ["grand_baume"]},
+    "yves": {"nom": "Yves", "ia": "tactique", "eclats": 600, "equipe": [["rainette", 15], ["bourbelle", 16]], "avant": ["Les poissons du marais ont un goût de vase. Les Échos, eux, ont du caractère."], "victoire": ["Pas mal. Tu ferais un bon pêcheur."], "apres": ["La brume est plus épaisse au nord. Là-bas, même les Veilleurs se perdent."]},
+    "ondine2": {"nom": "Sophie", "ia": "tactique", "eclats": 900, "equipe": [["lanterneau", 16], ["follet", 17], ["fielotte", 16], ["moussard", 17]], "avant": ["Encore toi. On dit que tu as brisé un deuxième Sceau.", "Le Cercle ne te laissera pas approcher de l'abbaye sans savoir ce que tu vaux."], "victoire": ["Tu progresses. Ça ne te donne toujours pas raison."], "apres": ["À Vaucelles, demande à Odile ce que gardent les Sceaux. Si tu sais écouter, elle te répondra."]},
+    "lea": {"nom": "Léa", "ia": "tactique", "eclats": 640, "equipe": [["vasard", 16], ["nymphea", 16], ["rainette", 15]], "avant": ["Tu piétines mes nénuphars !"], "victoire": ["Bon, d'accord, ils repousseront."], "apres": ["Les Nymphéas ne fleurissent que dans l'eau morte. Bizarre, non ?"]},
+    "hugo": {"nom": "Hugo", "ia": "tactique", "eclats": 760, "equipe": [["givrelle", 18], ["chauvelin", 18], ["ombrin", 19]], "avant": ["Dans cette brume, je t'ai entendu venir de loin."], "victoire": ["Bien. Tu sais garder la tête froide."], "apres": ["Les Givrelles changent la brume en givre. Les Veilleurs disent que c'est la forêt qui pleure."]},
+    "manon": {"nom": "Manon", "ia": "tactique", "eclats": 780, "equipe": [["saulnier", 19], ["coassard", 19]], "avant": ["Je fais passer les gens entre les étangs. Toi, je ne sais pas encore."], "victoire": ["Tu passes. Et sans barque."], "apres": ["L'abbaye a été noyée le jour où on a posé le Sceau. C'est ce que disait ma grand-mère."]},
+    "gilles": {"nom": "Gilles", "ia": "tactique", "eclats": 820, "equipe": [["ombrin", 19], ["follet", 20], ["vasard", 20]], "avant": ["Halcyon n'a rien à faire dans cette forêt. Toi non plus."], "victoire": ["Le Cercle se souviendra de toi. En bien ou en mal, on verra."], "apres": ["Le Sceau de l'abbaye est le plus ancien de la vallée. Pense à ce que tu fais."]},
+    "agathe": {"nom": "Agathe", "ia": "tactique", "eclats": 900, "equipe": [["follet", 20], ["givrelle", 20], ["ombrin", 21]], "avant": ["Tu ne fais pas un pas de plus vers Mathilde sans me battre."], "victoire": ["Va. Mathilde t'attend."], "apres": ["Mathilde garde ce Sceau depuis qu'elle a douze ans."]},
+    "mathilde": {"nom": "Mathilde", "ia": "gardien", "eclats": 2600, "equipe": [["frimas", 20], ["coassard", 20, "corrosion"], ["saulnier", 21, "racines"], ["ombrelune", 21, "nebrume"], ["embrun", 22, "nebrume"]], "avant": ["Tu es venu jusqu'ici. Hélène et Bernard t'ont laissé passer.", "Moi, je suis du Cercle. Je sais ce qui dort sous cette pierre, et je sais ce qu'Halcyon en fera."], "victoire": ["Assez. Tu es plus fort que moi.", "Le Sceau est à toi. Mais tu vas m'écouter avant d'y toucher."], "apres": [], "gardien": true, "objets": ["grand_baume"]}
   },
   "boutiques": {
-    "comptoir": {"faction": "halcyon", "objets": ["lanterne", "baume", "remede", "lanterne_argent"]}
+    "comptoir": {"faction": "halcyon", "objets": ["lanterne", "baume", "remede", "lanterne_argent"]},
+    "herboristerie": {"faction": "villages", "objets": ["baume", "remede", "lanterne", "lanterne_argent", "grand_baume"]}
   },
   "quetes": {
     "q_ilse": "Trouver Claire Morel au bureau d'Halcyon, au nord-ouest de Saint-Rémy.",
     "q_sceau1": "Rejoindre le premier Sceau, au Moulin de Vernay, et le briser pour Halcyon.",
     "q_retour": "Retourner voir Claire Morel à Saint-Rémy.",
-    "q_hersende": "Jeanne cache quelque chose dans sa grange."
+    "q_hersende": "Jeanne cache quelque chose dans sa grange.",
+    "q_sceau2": "Briser le deuxième Sceau, à la carrière de Montaigu, à l'est de Saint-Rémy.",
+    "q_thierry": "Thierry, le contremaître de la carrière, veut faire sauter une galerie de Taupiots.",
+    "q_sceau3": "Briser le troisième Sceau, dans l'abbaye noyée, au nord de Vaucelles.",
+    "q_julien": "Retrouver le grelot du Follet de Julien, perdu dans la Forêt Engloutie."
   },
   "scripts": {
     "prologue": [
@@ -102,110 +108,79 @@
       ["quete", "q_ilse"]
     ],
     "passeur": [
-      ["si", "flag:sceau1", [["dit", "Le passeur", "La brume a reculé sur le fleuve, ce matin. Pour la première fois depuis que je fais ce métier."], ["dit", "Le passeur", "Je ne sais pas si je dois m'en réjouir."]],
-        [["dit", "Le passeur", "Je ne remonte pas avant l'aube. La brume est plus épaisse quand on la quitte que quand on y entre."]]]
+      ["si", "flag:sceau1", [["dit", "Le passeur", "La brume a reculé sur le fleuve, ce matin. Pour la première fois depuis que je fais ce métier."], ["dit", "Le passeur", "Je ne sais pas si je dois m'en réjouir."]], [["dit", "Le passeur", "Je ne remonte pas avant l'aube. La brume est plus épaisse quand on la quitte que quand on y entre."]]]
     ],
     "ilse": [
-      ["si", "flag:fin_jalon", [["dit", "Claire Morel", "La suite de la mission t'attend. Repose-toi, arpenteur."]], [
-        ["si", "flag:sceau1", [
-          ["dit", "Claire Morel", "Le premier Sceau est brisé. Les relevés du moulin sont formels : la brume recule de deux lieues."],
-          ["dit", "Claire Morel", "La direction est satisfaite. Voici ta prime."],
-          ["eclats", 1500],
-          ["rep", "halcyon", 1],
-          ["dit", "Claire Morel", "On parle d'Échos qui s'effacent, près du moulin. Des rumeurs de villageois. Ne t'en occupe pas."],
-          ["quete_finie", "q_retour"],
-          ["drapeau", "fin_jalon"],
-          ["fin_jalon"]
-        ], [
-          ["si", "flag:starter", [["dit", "Claire Morel", "Le premier Sceau est au Moulin de Vernay, au bout de la route des Prés. Son Gardien s'appelle Bernard. Il ne te le cédera pas sans combattre."]], [
-            ["dit", "Claire Morel", "Te voilà. Claire Morel, contremaîtresse de la Compagnie Halcyon pour la Basse-Vallée."],
-            ["dit", "Claire Morel", "Ton travail est simple : cartographier, puis briser les Sceaux. Chaque Sceau brisé fait reculer la brume."],
-            ["dit", "Claire Morel", "Dehors, la brume fait naître des Échos. Certains sont dociles, d'autres non. Tu ne survivras pas longtemps seul."],
-            ["dit", "Claire Morel", "La compagnie en a capturé trois pour ses arpenteurs. Choisis-en un."],
-            ["starter"],
-            ["dit", "Claire Morel", "Prends aussi ces Lanternes et ces Baumes. Les haltes sont rares, et les soins coûtent cher."],
-            ["donne", "lanterne", 5],
-            ["donne", "baume", 2],
-            ["dit", "Claire Morel", "Le premier Sceau est au Moulin de Vernay, au nord. Son Gardien s'appelle Bernard."],
-            ["dit", "Claire Morel", "La lanterne de pierre, au centre du village, est une halte : elle soigne ton équipe. Il n'y en a qu'une ou deux par région."],
-            ["quete_finie", "q_ilse"],
-            ["quete", "q_sceau1"],
-            ["drapeau", "starter"]
-          ]]
-        ]]
-      ]]
+      ["si", "flag:sceau1", [["si", "!flag:prime1", [["si", "!flag:fin_jalon", [["dit", "Claire Morel", "Le premier Sceau est brisé. Les relevés du moulin sont formels : la brume recule de deux lieues."], ["dit", "Claire Morel", "La direction est satisfaite. Voici ta prime."], ["eclats", 1500], ["rep", "halcyon", 1], ["dit", "Claire Morel", "On parle d'Échos qui s'effacent, près du moulin. Des rumeurs de villageois. Ne t'en occupe pas."]]], ["quete_finie", "q_retour"], ["dit", "Claire Morel", "Le deuxième Sceau est à la carrière de Montaigu, par le chemin de l'est. Sa Gardienne s'appelle Hélène."], ["dit", "Claire Morel", "Elle a taillé la pierre toute sa vie. Ses Échos sont durs comme le roc : prépare ton équipe en conséquence."], ["quete", "q_sceau2"], ["drapeau", "prime1"]]], ["si", "flag:sceau3", [["dit", "Claire Morel", "Trois Sceaux brisés. À la Cité, la direction commence à prononcer ton nom."], ["dit", "Claire Morel", "Repose-toi. La suite viendra vite."]], [["si", "flag:sceau2", [["dit", "Claire Morel", "Le troisième Sceau est dans l'abbaye noyée, au nord de Vaucelles. Prends la route du marais, à l'est des carrières."]], [["dit", "Claire Morel", "La carrière de Montaigu est à l'est. Hélène ne te cédera pas son Sceau sans combattre."]]]]]], [["si", "flag:starter", [["dit", "Claire Morel", "Le premier Sceau est au Moulin de Vernay, au bout de la route des Prés. Son Gardien s'appelle Bernard. Il ne te le cédera pas sans combattre."]], [["dit", "Claire Morel", "Te voilà. Claire Morel, contremaîtresse de la Compagnie Halcyon pour la Basse-Vallée."], ["dit", "Claire Morel", "Ton travail est simple : cartographier, puis briser les Sceaux. Chaque Sceau brisé fait reculer la brume."], ["dit", "Claire Morel", "Dehors, la brume fait naître des Échos. Certains sont dociles, d'autres non. Tu ne survivras pas longtemps seul."], ["dit", "Claire Morel", "La compagnie en a capturé trois pour ses arpenteurs. Choisis-en un."], ["starter"], ["dit", "Claire Morel", "Prends aussi ces Lanternes et ces Baumes. Les haltes sont rares, et les soins coûtent cher."], ["donne", "lanterne", 5], ["donne", "baume", 2], ["dit", "Claire Morel", "Le premier Sceau est au Moulin de Vernay, au nord. Son Gardien s'appelle Bernard."], ["dit", "Claire Morel", "La lanterne de pierre, au centre du village, est une halte : elle soigne ton équipe. Il n'y en a qu'une ou deux par région."], ["quete_finie", "q_ilse"], ["quete", "q_sceau1"], ["drapeau", "starter"]]]]]
     ],
     "aude": [
-      ["si", "flag:sceau1", [["dit", "Aude", "Le Moulinelle ne chante plus. Mon père disait qu'il chantait déjà quand il était enfant."], ["dit", "Aude", "Tu ne pouvais pas savoir. Je le sais bien."]],
-        [["dit", "Aude", "Les gens d'Halcyon parlent de la brume comme d'une maladie."], ["dit", "Aude", "Nous, on vit dedans depuis trente ans. On a appris à l'aimer, un peu."]]]
+      ["si", "flag:sceau1", [["dit", "Aude", "Le Moulinelle ne chante plus. Mon père disait qu'il chantait déjà quand il était enfant."], ["dit", "Aude", "Tu ne pouvais pas savoir. Je le sais bien."]], [["dit", "Aude", "Les gens d'Halcyon parlent de la brume comme d'une maladie."], ["dit", "Aude", "Nous, on vit dedans depuis trente ans. On a appris à l'aimer, un peu."]]]
     ],
     "marchand": [
       ["dit", "Comptoir", "Comptoir de la Compagnie Halcyon. Les employés bien vus paient moins cher."],
       ["boutique", "comptoir"]
     ],
     "tobie": [
-      ["si", "flag:tobie_baie", [["dit", "Lucas", "Les Échos Orage foudroient ceux de la Marée et du Vent. Mon grand-père le dit toujours."]], [
-        ["dit", "Lucas", "T'es un arpenteur ? Tiens, je l'ai trouvée près de la rivière."],
-        ["donne", "baie_ronce", 1],
-        ["dit", "Lucas", "Donne-la à un Écho : il la mangera quand il sera blessé. Ça se tient dans l'écran de l'équipe."],
-        ["drapeau", "tobie_baie"]
-      ]]
+      ["si", "flag:tobie_baie", [["dit", "Lucas", "Les Échos Orage foudroient ceux de la Marée et du Vent. Mon grand-père le dit toujours."]], [["dit", "Lucas", "T'es un arpenteur ? Tiens, je l'ai trouvée près de la rivière."], ["donne", "baie_ronce", 1], ["dit", "Lucas", "Donne-la à un Écho : il la mangera quand il sera blessé. Ça se tient dans l'écran de l'équipe."], ["drapeau", "tobie_baie"]]]
     ],
     "corentin": [
       ["dit", "Corentin", "Un autre arpenteur ! Je relève les berges pour la compagnie."],
       ["dit", "Corentin", "Un conseil : les Échos qui tiennent un objet sont bien plus coriaces. Et touche longuement un Écho en combat pour lire sa fiche."]
     ],
     "hersende": [
-      ["si", "flag:hersende_fait", [
-        ["si", "flag:hersende_tu", [["dit", "Jeanne", "Ils dorment, là-dedans. Ils ne savent pas qu'ils ont eu de la chance."]], [["dit", "Jeanne", "Ils sont venus avec des cages, à l'aube. Va-t'en."]]]
-      ], [
-        ["dit", "Jeanne", "Tu portes l'insigne d'Halcyon. Alors écoute bien, parce que je ne le dirai qu'une fois."],
-        ["dit", "Jeanne", "Dans ma grange dort une nichée de Lanterneaux. Halcyon paie trois cents Éclats pour chaque nid signalé."],
-        ["dit", "Jeanne", "Personne ne sait ce que deviennent les Échos qu'ils emportent. Moi, je n'ai rien demandé."],
-        ["quete", "q_hersende"],
-        ["choix", "Que fais-tu de ce que tu sais ?", [
-          ["Signaler le nid à Halcyon", [["rep", "halcyon", 1], ["rep", "villages", -1], ["eclats", 300], ["dit", "Jeanne", "Je vois. Tu as choisi ton camp, arpenteur."], ["drapeau", "hersende_fait"], ["quete_finie", "q_hersende"]]],
-          ["Garder le secret", [["rep", "villages", 1], ["rep", "halcyon", -1], ["dit", "Jeanne", "Tu n'es pas comme les autres, alors. Prends ça, c'était à mon fils."], ["donne", "lanterne_argent", 3], ["drapeau", "hersende_tu"], ["drapeau", "hersende_fait"], ["quete_finie", "q_hersende"]]]
-        ]]
-      ]]
+      ["si", "flag:hersende_fait", [["si", "flag:hersende_tu", [["dit", "Jeanne", "Ils dorment, là-dedans. Ils ne savent pas qu'ils ont eu de la chance."]], [["dit", "Jeanne", "Ils sont venus avec des cages, à l'aube. Va-t'en."]]]], [["dit", "Jeanne", "Tu portes l'insigne d'Halcyon. Alors écoute bien, parce que je ne le dirai qu'une fois."], ["dit", "Jeanne", "Dans ma grange dort une nichée de Lanterneaux. Halcyon paie trois cents Éclats pour chaque nid signalé."], ["dit", "Jeanne", "Personne ne sait ce que deviennent les Échos qu'ils emportent. Moi, je n'ai rien demandé."], ["quete", "q_hersende"], ["choix", "Que fais-tu de ce que tu sais ?", [["Signaler le nid à Halcyon", [["rep", "halcyon", 1], ["rep", "villages", -1], ["eclats", 300], ["dit", "Jeanne", "Je vois. Tu as choisi ton camp, arpenteur."], ["drapeau", "hersende_fait"], ["quete_finie", "q_hersende"]]], ["Garder le secret", [["rep", "villages", 1], ["rep", "halcyon", -1], ["dit", "Jeanne", "Tu n'es pas comme les autres, alors. Prends ça, c'était à mon fils."], ["donne", "lanterne_argent", 3], ["drapeau", "hersende_tu"], ["drapeau", "hersende_fait"], ["quete_finie", "q_hersende"]]]]]]]
     ],
     "jehanne": [
-      ["si", "flag:sceau1", [["dit", "Marie, meunière", "La roue tourne à vide. Le Moulinelle est parti avec la brume."], ["dit", "Marie, meunière", "On dira que c'est le progrès."]],
-        [["dit", "Marie, meunière", "Sous le Sceau dort le Moulinelle, l'Écho de notre moulin. C'est lui qui fait tourner la roue quand l'eau est basse."], ["dit", "Marie, meunière", "Si on brise le Sceau, il partira. Bernard le sait. Halcyon aussi."]]]
+      ["si", "flag:sceau1", [["dit", "Marie, meunière", "La roue tourne à vide. Le Moulinelle est parti avec la brume."], ["dit", "Marie, meunière", "On dira que c'est le progrès."]], [["dit", "Marie, meunière", "Sous le Sceau dort le Moulinelle, l'Écho de notre moulin. C'est lui qui fait tourner la roue quand l'eau est basse."], ["dit", "Marie, meunière", "Si on brise le Sceau, il partira. Bernard le sait. Halcyon aussi."]]]
     ],
     "aubin": [
-      ["si", "flag:sceau1", [["dit", "Bernard", "C'est fait. Va dire à ta compagnie qu'elle a gagné une bataille."]], [
-        ["si", "flag:aubin", [["dit", "Bernard", "Le Sceau est derrière moi. Fais ce que tu as à faire."]], [
-          ["combat", "aubin"],
-          ["dit", "Bernard", "Sous ce Sceau dort le Moulinelle. Quand le Sceau tombera, il s'éteindra, comme la brume."],
-          ["dit", "Bernard", "Halcyon te dira que ce n'est qu'un Écho. Moi, je le connais depuis cinquante ans."],
-          ["drapeau", "aubin"]
-        ]]
-      ]]
+      ["si", "flag:sceau1", [["dit", "Bernard", "C'est fait. Va dire à ta compagnie qu'elle a gagné une bataille."]], [["si", "flag:aubin", [["dit", "Bernard", "Le Sceau est derrière moi. Fais ce que tu as à faire."]], [["combat", "aubin"], ["dit", "Bernard", "Sous ce Sceau dort le Moulinelle. Quand le Sceau tombera, il s'éteindra, comme la brume."], ["dit", "Bernard", "Halcyon te dira que ce n'est qu'un Écho. Moi, je le connais depuis cinquante ans."], ["drapeau", "aubin"]]]]]
     ],
     "sceau": [
-      ["si", "flag:sceau1", [["narre", "La pierre est fendue. Elle ne retient plus rien."]], [
-        ["si", "flag:aubin", [
-          ["narre", "Le Sceau pulse doucement, comme un cœur endormi. On entend, très loin, un chant sous la pierre."],
-          ["choix", "Briser le premier Sceau ?", [
-            ["Briser le Sceau", [
-              ["narre", "Tu poses la main sur la pierre. Elle se fend sans bruit."],
-              ["narre", "Le chant s'arrête. Autour du moulin, la brume se retire comme une marée."],
-              ["dit", "Bernard", "…"],
-              ["drapeau", "sceau1"],
-              ["quete_finie", "q_sceau1"],
-              ["quete", "q_retour"],
-              ["eclats", 0]
-            ]],
-            ["Pas maintenant", [["narre", "Tu retires ta main. Le chant continue."]]]
-          ]]
-        ], [["narre", "Une pierre gravée de spirales. Bernard se tient devant, immobile."]]]
-      ]]
+      ["si", "flag:sceau1", [["narre", "La pierre est fendue. Elle ne retient plus rien."]], [["si", "flag:aubin", [["narre", "Le Sceau pulse doucement, comme un cœur endormi. On entend, très loin, un chant sous la pierre."], ["choix", "Briser le premier Sceau ?", [["Briser le Sceau", [["narre", "Tu poses la main sur la pierre. Elle se fend sans bruit."], ["narre", "Le chant s'arrête. Autour du moulin, la brume se retire comme une marée."], ["dit", "Bernard", "…"], ["drapeau", "sceau1"], ["quete_finie", "q_sceau1"], ["quete", "q_retour"], ["eclats", 0]]], ["Pas maintenant", [["narre", "Tu retires ta main. Le chant continue."]]]]]], [["narre", "Une pierre gravée de spirales. Bernard se tient devant, immobile."]]]]]
     ],
     "halte": [
       ["narre", "La halte s'illumine. Ton équipe se repose : PV, statuts et charges sont rétablis."],
       ["soin"]
+    ],
+    "helene": [
+      ["si", "flag:sceau2", [["dit", "Hélène", "C'est fait. La carrière est silencieuse, maintenant."]], [["si", "flag:helene", [["dit", "Hélène", "Le Sceau est derrière moi. Je ne t'en empêcherai plus."]], [["combat", "helene"], ["dit", "Hélène", "Sous cette pierre dort le Tailleroc. Il a guidé les carriers vers les bons filons pendant trois siècles."], ["dit", "Hélène", "Halcyon dit que les Sceaux retiennent la brume. Ils retiennent surtout ceux qui dorment dessous."], ["drapeau", "helene"]]]]]
+    ],
+    "sceau2": [
+      ["si", "flag:sceau2", [["narre", "La pierre est fendue. La carrière ne résonne plus."]], [["si", "flag:helene", [["narre", "Le Sceau vibre sous tes doigts, comme une roche qui respire. Très loin dessous, quelque chose gratte."], ["choix", "Briser le deuxième Sceau ?", [["Briser le Sceau", [["narre", "La pierre se fend d'un coup sec. Le grattement s'arrête."], ["narre", "Sur la carrière, la brume se lève d'un seul coup, comme un rideau."], ["dit", "Hélène", "Un coursier d'Halcyon est passé ce matin. Ta compagnie t'envoie déjà plus loin : l'abbaye noyée, au nord de Vaucelles."], ["dit", "Hélène", "La barrière du marais sera levée. Prends le chemin de l'est."], ["drapeau", "sceau2"], ["quete_finie", "q_sceau2"], ["quete", "q_sceau3"]]], ["Pas maintenant", [["narre", "Tu retires ta main. Le grattement reprend."]]]]]], [["narre", "Une pierre gravée de spirales, plus grande que celle du moulin. Hélène se tient devant."]]]]]
+    ],
+    "thierry": [
+      ["si", "flag:thierry_fait", [["si", "flag:thierry_boum", [["dit", "Thierry", "La galerie est tombée. Le rendement a doublé. La direction t'en sera reconnaissante."]], [["dit", "Thierry", "Trois jours de retard à cause de toi. La direction saura qui remercier."]]]], [["dit", "Thierry", "Toi, tu portes l'insigne. Parfait. J'ai besoin de quelqu'un de la compagnie."], ["dit", "Thierry", "Sous la face est, il y a une galerie pleine de Taupiots. Ils creusent dans tous les sens et fragilisent la roche."], ["dit", "Thierry", "Une charge de poudre, et on n'en parle plus. La mèche est prête. Il suffit que quelqu'un l'allume."], ["quete", "q_thierry"], ["choix", "Que fais-tu ?", [["Allumer la mèche", [["rep", "halcyon", 1], ["rep", "villages", -1], ["narre", "Un grondement sourd monte de la roche. Quelque part dessous, des Taupiots cessent de creuser."], ["dit", "Thierry", "Voilà du travail bien fait. Tiens, pour ta peine."], ["eclats", 400], ["drapeau", "thierry_boum"], ["drapeau", "thierry_fait"], ["quete_finie", "q_thierry"]]], ["Refuser", [["rep", "villages", 1], ["rep", "halcyon", -1], ["dit", "Thierry", "Tu refuses un ordre de la compagnie ? Je le noterai dans mon rapport."], ["dit", "Paul, vieux carrier", "(de loin) Merci, arpenteur. Ces bêtes nous ont sauvé la vie plus d'une fois."], ["drapeau", "thierry_fait"], ["quete_finie", "q_thierry"]]]]]]]
+    ],
+    "paul": [
+      ["dit", "Paul, vieux carrier", "Quarante ans que je casse des cailloux ici. Avant Halcyon, on suivait les Taupiots pour trouver les filons."],
+      ["si", "flag:sceau2", [["dit", "Paul, vieux carrier", "Le Tailleroc est parti. On dira que c'est le progrès, hein ?"]], [["dit", "Paul, vieux carrier", "Sous le Sceau dort le Tailleroc. C'est lui qui chante dans la roche, les nuits d'orage."]]]
+    ],
+    "odile": [
+      ["si", "flag:sceau3", [["dit", "Odile, doyenne", "Trois Sceaux. Trois dormeurs qui ne se réveilleront plus."], ["dit", "Odile, doyenne", "Demande à ta compagnie où sont passés les Échos qu'elle a emportés de l'abbaye. Puis reviens me voir."]], [["dit", "Odile, doyenne", "Halcyon t'a dit que les Sceaux retiennent la brume. C'est vrai, en partie."], ["dit", "Odile, doyenne", "Sous chaque Sceau dort un Écho très ancien. La brume naît de leur sommeil. Briser le Sceau, c'est les éteindre."], ["dit", "Odile, doyenne", "Et ce n'est pas tout ce que les Sceaux retiennent. Mais ça, tu le découvriras bien assez tôt."]]]
+    ],
+    "yvonne": [
+      ["dit", "Herboristerie", "Des herbes, des baumes, et quelques Lanternes. Les gens de la vallée paient moins cher que ceux de la compagnie."],
+      ["boutique", "herboristerie"]
+    ],
+    "corentin2": [
+      ["dit", "Corentin", "Encore toi ! On m'a envoyé relever les berges du marais. Elles bougent toutes les semaines."],
+      ["dit", "Corentin", "Un conseil d'arpenteur à arpenteur : un Écho Marée dans l'équipe, et tu peux traverser les étangs à la nage. Un Écho Roche brise les rochers fendus. Un Écho Braise brûle les ronces."],
+      ["si", "flag:sceau2", [["dit", "Corentin", "Au fait, des convois d'Halcyon sont repartis de la carrière avec des caisses fermées. Je me demande ce qu'il y avait dedans."]]]
+    ],
+    "julien": [
+      ["si", "flag:julien_fait", [["dit", "Julien", "Mon Follet dort près de la fenêtre, maintenant. Il ne se perd plus."]], [["si", "objet:grelot", [["dit", "Julien", "Le grelot ! Tu l'as retrouvé !"], ["prend", "grelot"], ["narre", "Une petite lueur sort de la maison et vient tourner autour de Julien en tintant."], ["dit", "Julien", "Il le suivait toujours pour rentrer. Tiens, c'est tout ce que j'ai."], ["donne", "lanterne_argent", 3], ["rep", "villages", 1], ["quete_finie", "q_julien"], ["drapeau", "julien_fait"]], [["si", "flag:julien_q", [["dit", "Julien", "Le grelot doit être au nord-est de la forêt, près des étangs de vase."]], [["dit", "Julien", "Mon Follet s'est perdu dans la forêt. Il ne rentre que s'il entend son grelot."], ["dit", "Julien", "Je l'ai fait tomber en courant, près des étangs de vase, au nord-est. Maman ne veut pas que j'y retourne."], ["quete", "q_julien"], ["drapeau", "julien_q"]]]]]]]
+    ],
+    "mathilde": [
+      ["si", "flag:sceau3", [["dit", "Mathilde", "Laisse-moi. J'ai un deuil à faire."]], [["si", "flag:mathilde", [["dit", "Mathilde", "Le Sceau est derrière moi. Fais ton choix."]], [["combat", "mathilde"], ["dit", "Mathilde", "Sous cette pierre dort la Dame du lac. C'est elle qui a noyé l'abbaye, il y a trois cents ans, pour protéger ceux qui s'y cachaient."], ["dit", "Mathilde", "Bernard et Hélène t'ont parlé des dormeurs. Ils ne t'ont pas dit ce qu'Halcyon fait des Échos qui se réveillent quand le Sceau tombe."], ["dit", "Mathilde", "Ils ne s'éteignent pas tous. Certains, on les ramasse. Dans des caisses fermées."], ["drapeau", "mathilde"]]]]]
+    ],
+    "sceau3": [
+      ["si", "flag:sceau3", [["narre", "La pierre est fendue. L'eau de l'abbaye est devenue claire, et vide."]], [["si", "flag:mathilde", [["narre", "Le Sceau est froid et humide. Sous la pierre, on entend une eau qui chante."], ["choix", "Briser le troisième Sceau ?", [["Briser le Sceau", [["narre", "La pierre éclate. Le chant de l'eau monte, puis s'arrête net."], ["narre", "La brume quitte l'abbaye. Pour la première fois depuis trois siècles, le soleil touche les dalles noyées."], ["dit", "Mathilde", "Voilà. C'est fini pour elle."], ["dit", "Mathilde", "Tu travailles pour Halcyon. Mais un jour, il faudra que tu choisisses pour qui tu brises les Sceaux."], ["drapeau", "sceau3"], ["quete_finie", "q_sceau3"], ["fin_jalon"]]], ["Pas maintenant", [["narre", "Tu retires ta main. L'eau continue de chanter."]]]]]], [["narre", "Une pierre couverte de mousse, à moitié sous l'eau. Mathilde se tient devant."]]]]]
     ]
   },
-  "sceaux": {"moulin": {"x": 10, "y": 1, "script": "sceau"}}
+  "sceaux": {
+    "moulin": {"x": 10, "y": 1, "script": "sceau", "drapeau": "sceau1"},
+    "carriere": {"x": 14, "y": 1, "script": "sceau2", "drapeau": "sceau2"},
+    "abbaye": {"x": 14, "y": 1, "script": "sceau3", "drapeau": "sceau3"}
+  }
 }

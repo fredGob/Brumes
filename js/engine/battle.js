@@ -173,7 +173,7 @@ export function aiAction(st, s = ADV) {
     return { type: 'move', move: rng.pick(useful.length ? useful : moves) };
   }
   // tactique et gardien
-  if (side.ia === 'gardien' && !st.noItems) {
+  if (side.ia === 'gardien') {
     const heal = side.objets.findIndex(o => st.D.objets[o]?.cat === 'soin');
     if (heal >= 0 && me.hp < maxHp(st.D, me) * 0.3 && rng.chance(0.85)) return { type: 'item', item: side.objets[heal], target: side.active };
   }
@@ -496,7 +496,7 @@ function awardXp(st, ev, foe) {
   for (const m of team) {
     let amt = share;
     if (m.lvl >= st.zoneLevel + 5) amt = Math.max(1, Math.floor(amt * 0.2));
-    if (m.lvl >= st.cap) { ev.push({ t: 'msg', txt: `${nameOf(D, m)} a atteint le plafond de niveau (${st.cap}).` }); continue; }
+    if (m.lvl >= st.cap) { ev.push({ t: 'msg', txt: `${nameOf(D, m)} a atteint le plafond de niveau (${st.cap}). Brise le prochain Sceau pour progresser.` }); continue; }
     ev.push({ t: 'xp', uid: m.uid, n: amt, txt: `${nameOf(D, m)} gagne ${amt} points d'expérience.` });
     for (const e of gainXp(D, m, amt, st.cap)) {
       if (e.t === 'niveau') ev.push({ ...e, txt: `${nameOf(D, m)} passe au niveau ${e.lvl} !` });
