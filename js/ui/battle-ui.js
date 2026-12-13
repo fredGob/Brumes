@@ -3,6 +3,7 @@
 import { C, $, wait, speedMs, tap, isNight, esc } from './ctx.js';
 import { echoImg, typeIcon } from './art.js';
 import { sfx, cry, hit, buzz, music } from '../audio.js';
+import { speak } from '../voice.js';
 import { createBattle, resolveTurn, forcedSwitch, active, legalMoves, canSwitchTo, captureChance, predictedOrder, MOI, ADV, label } from '../engine/battle.js';
 import { maxHp, typeEff, calcStats, xpNeed, evolutionReady } from '../engine/creature.js';
 import { persist, updateHud, addEcho, useItem, itemCount, levelCap, zoneLevel, hpColor } from './game.js';
@@ -69,7 +70,8 @@ function bsay(t, ms = 1100) {
     bx.innerHTML = t; bx.classList.add('wait'); $('bact').innerHTML = '';
     const done = () => { txtNext = null; clearTimeout(tm); bx.classList.remove('wait'); res(); };
     const plain = t.replace(/<[^>]+>/g, '');
-    const tm = setTimeout(done, speedMs(Math.max(ms + 600, 900 + plain.length * 38))); txtNext = done;
+    const d = speak(t);
+    const tm = setTimeout(done, Math.max(speedMs(Math.max(ms + 600, 900 + plain.length * 38)), d ? d + 300 : 0)); txtNext = done;
   });
 }
 $('battle').addEventListener('pointerdown', e => { if (txtNext && !e.target.closest('button')) txtNext(); });
@@ -161,6 +163,7 @@ function effBadge(mv) {
 function chooseAction() {
   return new Promise(res => {
     const me = active(B, MOI), D = C.D, box = $('bact');
+    speak(`Que doit faire ${D.echos[me.sp].nom} ?`);
     $('btxt').innerHTML = `Que doit faire <b>${D.echos[me.sp].nom}</b> ?` + (log.length ? `<span class="log">${log.slice(-2).join(' ')}</span>` : '');
     $('btxt').classList.remove('wait');
     box.innerHTML = '';

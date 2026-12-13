@@ -1,6 +1,7 @@
 // Dialogues et scripts d'histoire décrits en données (data-src/monde.json).
 import { C, $, toast } from './ctx.js';
 import { sfx } from '../audio.js';
+import { speak, repeatVoice, voiceOn } from '../voice.js';
 import { addItem, changeRep, healAll, persist, updateHud, FACTIONS } from './game.js';
 
 let dlgNext = null;
@@ -11,17 +12,17 @@ export function say(lines, who = '', narre = false) {
   if (!Array.isArray(lines)) lines = [lines];
   return new Promise(async res => {
     const d = $('dlg');
-    d.classList.add('on'); d.classList.toggle('narre', narre);
+    d.classList.add('on'); d.classList.toggle('narre', narre); d.classList.toggle('voix', voiceOn());
     $('dlgWho').textContent = who || '';
     for (const l of lines) {
-      $('dlgTxt').innerHTML = l;
+      $('dlgTxt').innerHTML = l; speak(l);
       await new Promise(r => { setTimeout(() => { dlgNext = r; }, 120); });
     }
     d.classList.remove('on'); dlgNext = null; res();
   });
 }
 export const narrate = lines => say(lines, '', true);
-$('dlg').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); advance(); });
+$('dlg').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (e.target.closest('#dlgRep')) { repeatVoice(); return; } advance(); });
 
 export class Abort extends Error {}
 

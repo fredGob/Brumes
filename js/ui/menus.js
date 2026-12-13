@@ -4,6 +4,7 @@ import { C, $, wait, tap, toast, esc } from './ctx.js';
 import { echoImg, typeIcon, typeChip } from './art.js';
 import { sfx, cry, music } from '../audio.js';
 import { currentMap } from './world.js';
+import { speak, voiceAvailable, hasFrenchVoice } from '../voice.js';
 import { calcStats, maxHp, xpNeed, STATS, STAT_NOM, evolutionReady, evolve, newEcho, moveSlot, typeEff } from '../engine/creature.js';
 import { persist, updateHud, addItem, useItem, itemCount, priceOf, healAll, hpColor, typesHtml, FACTIONS, SAC_MAX_SOIN } from './game.js';
 import { exportCode, importCode, storeSettings, saveSlot } from '../save.js';
@@ -29,6 +30,7 @@ function bind(p, sel, fn) { p.querySelectorAll(sel).forEach(el => tap(el, () => 
 export function choice(question, options) {
   return new Promise(res => {
     const p = openPanel(`<h3>${question}</h3><div style="display:flex;flex-direction:column;gap:8px">${options.map((o, i) => `<button class="btn${i === 0 ? '' : ''}" data-i="${i}">${o}</button>`).join('')}</div>`, { close: false, top: true });
+    speak(question + '. ' + options.map((o, i) => (options.length > 1 ? ['Premier choix', 'Deuxième choix', 'Troisième choix', 'Quatrième choix', 'Cinquième choix', 'Sixième choix'][i] + ' : ' : '') + o).join('. '));
     bind(p, '[data-i]', el => { sfx.menu(); closePanel(true); res(+el.dataset.i); });
   });
 }
@@ -57,6 +59,7 @@ export function echoSheet(m, { battle = null, side = 0, top = false, actions = n
     ${mine ? `<p style="text-align:left;margin:4px 0" class="muted">Tempérament ${N.nom} (+10 % ${STAT_NOM[N.plus]}, −10 % ${STAT_NOM[N.moins]}) · Objet tenu : ${item}</p>` : ''}
     <table class="stbl">${rows}</table>${moves}`;
   const p = openPanel(html, { top });
+  speak(`${S.nom}, niveau ${m.lvl}. ${S.desc || ''}`);
   if (actions) { const box = p.querySelector('#shAct'); for (const [lab, fn, cls] of actions) { const b = document.createElement('button'); b.className = 'btn small ' + (cls || ''); b.textContent = lab; tap(b, fn); box.appendChild(b); } }
   return p;
 }
@@ -146,6 +149,7 @@ export function dexScreen(filter = null) {
       ${c ? `<p style="text-align:left">${S.desc}</p><p style="text-align:left;font-size:14px"><b>Lignée</b> : ${lin}</p><p style="text-align:left;font-size:14px"><b>Talents possibles</b> : ${S.talents.map(t => D.talents[t].nom).join(', ')}</p>` : '<p class="muted">Vu, pas encore capturé.</p>'}
       <p style="text-align:left;font-size:14px"><b>Où le trouver</b> : ${w.length ? w.join(' ; ') : 'inconnu'}</p>
       <div class="row"><button class="btn small" id="dBack">Retour</button></div>`, { top: true });
+    speak(c ? `${S.nom}. ${S.desc}` : S.nom);
     tap($('panel2').querySelector('#dBack'), () => closePanel(true));
   });
 }
@@ -222,6 +226,7 @@ export function settingsScreen() {
   const R = C.reglages;
   const p = openPanel(`<h3>Réglages</h3>
     <button class="toggle" data-set="son"><span>Bruitages</span><span class="sw ${R.son ? 'on' : ''}"></span></button>
+    <button class="toggle" data-set="lecture"><span>Lecture à voix haute</span><span class="sw ${R.lecture ? 'on' : ''}"></span></button>
     <button class="toggle" data-set="musique"><span>Musique</span><span class="sw ${R.musique !== false ? 'on' : ''}"></span></button>
     <button class="toggle" data-set="vibration"><span>Vibrations</span><span class="sw ${R.vibration ? 'on' : ''}"></span></button>
     <div class="toggle"><span>Animations de combat</span><span class="seg">${[[1, '×1'], [2, '×2'], [0, 'Instant']].map(([v, l]) => `<button data-v="${v}" class="${R.vitesse === v ? 'on' : ''}">${l}</button>`).join('')}</span></div>
@@ -229,7 +234,8 @@ export function settingsScreen() {
     <div class="sect">Partie</div>
     ${C.G.mode === 'eprouvant' ? '<p class="muted" style="font-size:13px">Mode Éprouvant. Tu peux passer en Normal, mais tu ne pourras plus revenir en arrière.</p><button class="btn small" id="sNorm" style="width:100%;margin-bottom:8px">Passer en mode Normal</button>' : ''}
     <div class="grid2"><button class="btn small" id="sExp">Exporter la partie</button><button class="btn small" id="sImp">Importer une partie</button><button class="btn small" id="sTitre">Écran titre</button></div>`);
-  bind(p, '[data-set]', el => { const k = el.dataset.set; R[k] = k === 'musique' ? R[k] === false : !R[k]; storeSettings(R); if (k === 'musique' || k === 'son') { music.stop(); if (R.son && R.musique !== false) music.play(currentMap()?.musique || 'vallee'); } settingsScreen(); });
+  bind(p, '[data-set]', el => { const k = el.dataset.set; R[k] = k === 'musique' ? R[k] === false : !R[k]; storeSettings(R); if (k === 'lecture' && R.lecture) { if (!voiceAvailable() || !hasFrenchVoice()) toast('Aucune voix française trouvée sur cet appareil. Installe une voix dans les réglages du téléphone (synthèse vocale).'); else speak('La lecture à voix haute est activée.'); }
+    if (k === 'musique' || k === 'son') { music.stop(); if (R.son && R.musique !== false) music.play(currentMap()?.musique || 'vallee'); } settingsScreen(); });
   bind(p, '[data-v]', el => { R.vitesse = +el.dataset.v; storeSettings(R); settingsScreen(); });
   bind(p, '[data-f]', el => { R.taille = +el.dataset.f; storeSettings(R); applyFont(); settingsScreen(); });
   const sn = p.querySelector('#sNorm'); if (sn) tap(sn, async () => { if (await confirmBox('Passer définitivement en mode Normal ?', 'Passer en Normal', 'Annuler')) { C.G.mode = 'normal'; persist(true); settingsScreen(); } });
@@ -301,6 +307,7 @@ export async function learnPrompt(m, move) {
       <p>Il connaît déjà 4 attaques. Laquelle oublier ?</p>
       ${m.moves.map((sl, i) => { const A = D.attaques[sl.id]; return `<button class="item" data-i="${i}"><div class="inf">${typeIcon(D, A.type, 16)} ${A.nom}<small>${D.types[A.type].nom} · ${A.p || 'statut'} · ${A.pp} charges</small></div></button>`; }).join('')}
       <div class="row"><button class="btn" id="lNo">Ne pas apprendre ${M.nom}</button></div>`, { close: false });
+    speak(`${D.echos[m.sp].nom} veut apprendre ${M.nom}. Il connaît déjà 4 attaques. Laquelle oublier ?`);
     bind(p, '[data-i]', el => { const old = D.attaques[m.moves[+el.dataset.i].id].nom; m.moves[+el.dataset.i] = moveSlot(D, move); closePanel(); toast(`${D.echos[m.sp].nom} oublie ${old} et apprend ${M.nom}.`); res(true); });
     tap(p.querySelector('#lNo'), () => { closePanel(); res(false); });
   });
@@ -308,13 +315,13 @@ export async function learnPrompt(m, move) {
 export async function evolveScene(m, to) {
   const D = C.D, from = m.sp;
   const p = openPanel(`<div class="evo"><h3>Quoi ?</h3><div class="sp glow" id="evSp">${echoImg(D, from, '', m.irise)}</div><p id="evTxt">${D.echos[from].nom} évolue !</p><div class="row" id="evRow"></div></div>`, { close: false });
-  cry(from, D.echos[from].stade);
+  cry(from, D.echos[from].stade); speak(`Quoi ? ${D.echos[from].nom} évolue !`);
   const sp = p.querySelector('#evSp');
   for (let i = 0; i < 9; i++) { await wait(300 - i * 22); sp.innerHTML = echoImg(D, i % 2 ? from : to, '', m.irise); }
   sp.classList.remove('glow');
   evolve(D, m, to); C.G.vus[to] = 1; C.G.pris[to] = 1;
   sp.innerHTML = echoImg(D, to, '', m.irise); sfx.levelUp(); cry(to, D.echos[to].stade);
-  p.querySelector('#evTxt').innerHTML = `${D.echos[from].nom} est devenu <b>${D.echos[to].nom}</b> !`;
+  p.querySelector('#evTxt').innerHTML = `${D.echos[from].nom} est devenu <b>${D.echos[to].nom}</b> !`; speak(`${D.echos[from].nom} est devenu ${D.echos[to].nom} !`);
   const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Continuer'; p.querySelector('#evRow').appendChild(b);
   await new Promise(r => tap(b, r));
   closePanel(); persist(true);
@@ -332,6 +339,7 @@ export async function endMilestone() {
     <p>Le premier Sceau est brisé. La brume recule sur la Basse-Vallée, et avec elle le chant du Moulinelle.</p>`)
     + `<p class="muted">Ce jalon s'arrête ici. Tu peux continuer à explorer, compléter l'encyclopédie et entraîner ton équipe : ta partie sera reprise telle quelle dans la suite.</p>
     <div class="row"><button class="btn primary" data-x>Continuer</button></div>`, { close: false });
+  speak($('panel').innerText);
   tap($('panel').querySelector('[data-x]'), () => closePanel());
   await whenClosed();
 }

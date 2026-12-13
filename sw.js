@@ -1,8 +1,8 @@
 // Fonctionnement hors ligne. Réseau d'abord (toujours la dernière version en ligne), cache si hors ligne.
-const VERSION = 'brumes-0.2.2';
+const VERSION = 'brumes-0.2.3';
 const FICHIERS = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './data/jeu.json',
-  './js/main.js', './js/save.js', './js/audio.js',
+  './js/main.js', './js/save.js', './js/audio.js', './js/voice.js',
   './js/engine/rng.js', './js/engine/creature.js', './js/engine/battle.js',
   './js/ui/ctx.js', './js/ui/art.js', './js/ui/game.js', './js/ui/script.js', './js/ui/world.js', './js/ui/menus.js', './js/ui/battle-ui.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
